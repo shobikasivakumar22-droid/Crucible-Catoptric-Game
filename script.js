@@ -589,6 +589,217 @@ class FoundryRenderer {
 }
 
 /* --------------------------------------------------------------------------
+   5B. Full-Screen Steampunk Menu Backdrop Renderer
+   -------------------------------------------------------------------------- */
+class MenuBackdropRenderer {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext("2d");
+    this.width = 0;
+    this.height = 0;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.particles = new ParticleSystem(85);
+  }
+
+  resize() {
+    this.width = Math.max(1, window.innerWidth);
+    this.height = Math.max(1, window.innerHeight);
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.canvas.width = Math.floor(this.width * this.dpr);
+    this.canvas.height = Math.floor(this.height * this.dpr);
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.particles.seed(this.width, this.height);
+    this.menuBackdrop.resize();
+  }
+
+  setEmberMode(mode) {
+    const target = mode === "off" ? 0 : mode === "low" ? 30 : 85;
+    this.particles.maxCount = target;
+    this.particles.seed(this.width, this.height);
+    this.menuBackdrop.resize();
+  }
+
+  render(dt, timeSec, settings) {
+    const ctx = this.ctx;
+    const w = this.width;
+    const h = this.height;
+    if (w <= 0 || h <= 0) return;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // 1. Deep foundry vault gradient
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+    bgGrad.addColorStop(0, "#0b0809");
+    bgGrad.addColorStop(0.55, "#140e0f");
+    bgGrad.addColorStop(1, "#260e05");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // 2. Subtle overhead golden catoptric sunbeam
+    if (settings.glow) {
+      const beamGrad = ctx.createLinearGradient(w * 0.5, 0, w * 0.5, h * 0.85);
+      beamGrad.addColorStop(0, "rgba(255, 224, 120, 0.22)");
+      beamGrad.addColorStop(0.55, "rgba(255, 180, 60, 0.07)");
+      beamGrad.addColorStop(1, "rgba(255, 120, 20, 0)");
+      ctx.fillStyle = beamGrad;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.43, 0);
+      ctx.lineTo(w * 0.57, 0);
+      ctx.lineTo(w * 0.74, h * 0.9);
+      ctx.lineTo(w * 0.26, h * 0.9);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 3. Foundry iron structural trusses
+    ctx.strokeStyle = "rgba(58, 44, 40, 0.42)";
+    ctx.lineWidth = 3;
+    for (let i = 1; i <= 4; i++) {
+      const x = (w / 5) * i;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+    }
+
+    // 4. Animated Steampunk Machinery (Gears & Pistons)
+    const machTime = settings.machinery ? timeSec : 0;
+    this._drawGear(w * 0.08, h * 0.24, 78, 14, machTime * 0.35, "#3d2d1c", "#b8863b");
+    this._drawGear(w * 0.16, h * 0.37, 52, 10, -machTime * 0.52 + 0.2, "#2b211e", "#8f6528");
+    this._drawGear(w * 0.91, h * 0.22, 86, 16, -machTime * 0.3, "#38291a", "#b8863b");
+    this._drawGear(w * 0.83, h * 0.38, 48, 10, machTime * 0.54, "#2b211e", "#8f6528");
+    this._drawGear(w * 0.06, h * 0.68, 62, 12, machTime * 0.42, "#2c221d", "#9a6d2c");
+    this._drawGear(w * 0.94, h * 0.66, 66, 12, -machTime * 0.38, "#2c221d", "#9a6d2c");
+
+    this._drawPiston(w * 0.11, h * 0.78, machTime, 1);
+    this._drawPiston(w * 0.89, h * 0.78, machTime + 1.4, -1);
+
+    // 5. Animated Molten Lava River at the base
+    this._drawMoltenLava(w, h, timeSec, settings.glow);
+
+    // 6. Floating Sparks & Embers
+    if (this.particles.maxCount > 0) {
+      this.particles.update(dt, w, h);
+      this.particles.render(ctx);
+    }
+  }
+
+  _drawGear(cx, cy, radius, teeth, angle, fillColor, strokeColor) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    ctx.globalAlpha = 0.55;
+
+    const innerR = radius * 0.82;
+    const toothDepth = radius * 0.16;
+
+    ctx.fillStyle = fillColor;
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    for (let i = 0; i < teeth; i++) {
+      const a0 = (i / teeth) * Math.PI * 2;
+      const a1 = ((i + 0.35) / teeth) * Math.PI * 2;
+      const a2 = ((i + 0.5) / teeth) * Math.PI * 2;
+      const a3 = ((i + 0.85) / teeth) * Math.PI * 2;
+
+      const rOut = innerR + toothDepth;
+      if (i === 0) ctx.moveTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+      ctx.lineTo(Math.cos(a1) * rOut, Math.sin(a1) * rOut);
+      ctx.lineTo(Math.cos(a2) * rOut, Math.sin(a2) * rOut);
+      ctx.lineTo(Math.cos(a3) * innerR, Math.sin(a3) * innerR);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Inner spokes ring
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 0.54, 0, Math.PI * 2);
+    ctx.stroke();
+
+    for (let s = 0; s < 4; s++) {
+      const sa = (s * Math.PI) / 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(sa) * radius * 0.18, Math.sin(sa) * radius * 0.18);
+      ctx.lineTo(Math.cos(sa) * radius * 0.54, Math.sin(sa) * radius * 0.54);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = strokeColor;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 0.14, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  _drawPiston(x, baseY, timeSec, dir) {
+    const ctx = this.ctx;
+    const stroke = Math.sin(timeSec * 2.1) * 18;
+    ctx.save();
+    ctx.globalAlpha = 0.45;
+    ctx.fillStyle = "#261d1c";
+    ctx.strokeStyle = "#8c652c";
+    ctx.lineWidth = 2;
+
+    // Cylinder housing
+    ctx.fillRect(x - 16, baseY - 70, 32, 70);
+    ctx.strokeRect(x - 16, baseY - 70, 32, 70);
+
+    // Moving rod
+    ctx.fillStyle = "#b8863b";
+    ctx.fillRect(x - 5, baseY - 115 + stroke, 10, 52);
+    ctx.fillRect(x - 14 * dir, baseY - 122 + stroke, 28 * dir, 10);
+    ctx.restore();
+  }
+
+  _drawMoltenLava(w, h, timeSec, glowEnabled) {
+    const ctx = this.ctx;
+    const baseY = h * 0.87;
+
+    if (glowEnabled) {
+      const glow = ctx.createLinearGradient(0, baseY - 90, 0, h);
+      glow.addColorStop(0, "rgba(255, 72, 0, 0)");
+      glow.addColorStop(0.6, "rgba(255, 85, 0, 0.28)");
+      glow.addColorStop(1, "rgba(255, 145, 30, 0.52)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, baseY - 90, w, h - (baseY - 90));
+    }
+
+    // Back magma wave
+    ctx.fillStyle = "#9e1f00";
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    for (let x = 0; x <= w; x += 24) {
+      const y = baseY + Math.sin(x * 0.012 + timeSec * 1.4) * 9;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Bright molten stream
+    const lavaGrad = ctx.createLinearGradient(0, baseY, 0, h);
+    lavaGrad.addColorStop(0, "#ff8c1a");
+    lavaGrad.addColorStop(0.45, "#ff4500");
+    lavaGrad.addColorStop(1, "#7a1400");
+    ctx.fillStyle = lavaGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    for (let x = 0; x <= w; x += 20) {
+      const y = baseY + 12 + Math.cos(x * 0.016 - timeSec * 1.9) * 7;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(w, h);
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
+/* --------------------------------------------------------------------------
    6. Game Engine & State Management
    -------------------------------------------------------------------------- */
 class GameEngine {
@@ -598,7 +809,14 @@ class GameEngine {
     this.ctx = this.canvas.getContext("2d");
 
     this.renderer = new FoundryRenderer(this.ctx);
+    this.menuBackdrop = new MenuBackdropRenderer(document.getElementById("menu-canvas"));
     this.particles = new ParticleSystem(45);
+
+    this.settings = {
+      embers: "high",
+      machinery: true,
+      glow: true,
+    };
 
     this.state = GameState.MENU;
     this.currentLevelIndex = 0;
@@ -639,6 +857,9 @@ class GameEngine {
       overlayMenu: document.getElementById("overlay-menu"),
       overlayLevels: document.getElementById("overlay-levels"),
       overlayPause: document.getElementById("overlay-pause"),
+      overlayHowTo: document.getElementById("overlay-howto"),
+      overlaySettings: document.getElementById("overlay-settings"),
+      overlayCredits: document.getElementById("overlay-credits"),
       levelsGrid: document.getElementById("levels-grid"),
       hudLevelLabel: document.getElementById("hud-level-label"),
       hudStateValue: document.getElementById("hud-state-value"),
@@ -680,7 +901,7 @@ class GameEngine {
       this.setState(GameState.LEVEL_SELECT);
     });
     document.getElementById("btn-close-levels").addEventListener("click", () => {
-      this.setState(this.scene ? GameState.PLAYING : GameState.MENU);
+      this.setState(this._returnToMenuOnLevelClose ? GameState.MENU : GameState.PLAYING);
     });
     document.getElementById("btn-reset").addEventListener("click", () => {
       this.loadLevel(this.currentLevelIndex);
@@ -698,6 +919,55 @@ class GameEngine {
     document.getElementById("btn-to-menu").addEventListener("click", () => {
       this.setState(GameState.MENU);
     });
+
+    // Main Menu secondary modals (How To Play, Settings, Credits)
+    document.getElementById("btn-how-to-play").addEventListener("click", () => {
+      this._openMenuModal(this.ui.overlayHowTo);
+    });
+    document.getElementById("btn-close-howto").addEventListener("click", () => {
+      this._closeMenuModals();
+    });
+
+    document.getElementById("btn-settings").addEventListener("click", () => {
+      this._openMenuModal(this.ui.overlaySettings);
+    });
+    document.getElementById("btn-close-settings").addEventListener("click", () => {
+      this._closeMenuModals();
+    });
+
+    document.getElementById("btn-credits").addEventListener("click", () => {
+      this._openMenuModal(this.ui.overlayCredits);
+    });
+    document.getElementById("btn-close-credits").addEventListener("click", () => {
+      this._closeMenuModals();
+    });
+
+    // Live Settings Controls
+    document.getElementById("setting-embers").addEventListener("change", (e) => {
+      this.settings.embers = e.target.value;
+      this.menuBackdrop.setEmberMode(this.settings.embers);
+      this.particles.maxCount =
+        this.settings.embers === "off" ? 0 : this.settings.embers === "low" ? 18 : 45;
+      this.particles.seed(this.width, this.height);
+    });
+    document.getElementById("setting-machinery").addEventListener("change", (e) => {
+      this.settings.machinery = e.target.checked;
+    });
+    document.getElementById("setting-glow").addEventListener("change", (e) => {
+      this.settings.glow = e.target.checked;
+      this.ui.overlayMenu.classList.toggle("no-glow", !this.settings.glow);
+    });
+  }
+
+  _openMenuModal(modalEl) {
+    this._closeMenuModals();
+    modalEl?.classList.remove("hidden");
+  }
+
+  _closeMenuModals() {
+    this.ui.overlayHowTo.classList.add("hidden");
+    this.ui.overlaySettings.classList.add("hidden");
+    this.ui.overlayCredits.classList.add("hidden");
   }
 
   resize() {
@@ -711,6 +981,7 @@ class GameEngine {
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
 
     this.particles.seed(this.width, this.height);
+    this.menuBackdrop.resize();
   }
 
   loadLevel(index) {
@@ -738,8 +1009,19 @@ class GameEngine {
 
   setState(nextState) {
     this.state = nextState;
+    this._closeMenuModals();
 
-    this.ui.overlayMenu.classList.toggle("hidden", nextState !== GameState.MENU);
+    const showMenuBackdrop =
+      nextState === GameState.MENU ||
+      (nextState === GameState.LEVEL_SELECT && this._returnToMenuOnLevelClose);
+
+    if (nextState === GameState.MENU) {
+      this._returnToMenuOnLevelClose = true;
+    } else if (nextState === GameState.PLAYING) {
+      this._returnToMenuOnLevelClose = false;
+    }
+
+    this.ui.overlayMenu.classList.toggle("hidden", !showMenuBackdrop);
     this.ui.overlayLevels.classList.toggle("hidden", nextState !== GameState.LEVEL_SELECT);
     this.ui.overlayPause.classList.toggle("hidden", nextState !== GameState.PAUSED);
 
@@ -799,8 +1081,14 @@ class GameEngine {
 
   _handleKeyPress(key) {
     if (key === "escape" || key === "p") {
-      if (this.state === GameState.LEVEL_SELECT) {
-        this.setState(GameState.PLAYING);
+      if (
+        !this.ui.overlayHowTo.classList.contains("hidden") ||
+        !this.ui.overlaySettings.classList.contains("hidden") ||
+        !this.ui.overlayCredits.classList.contains("hidden")
+      ) {
+        this._closeMenuModals();
+      } else if (this.state === GameState.LEVEL_SELECT) {
+        this.setState(this._returnToMenuOnLevelClose ? GameState.MENU : GameState.PLAYING);
       } else {
         this.togglePause();
       }
@@ -931,6 +1219,10 @@ class GameEngine {
     if (this.state !== GameState.PAUSED) {
       this.elapsedTime += dt;
       this.particles.update(dt, this.width, this.height);
+    }
+
+    if (!this.ui.overlayMenu.classList.contains("hidden")) {
+      this.menuBackdrop.render(dt, this.elapsedTime, this.settings);
     }
 
     this._updateControls(dt);

@@ -56,51 +56,174 @@
     <main class="stage-container" id="stage-container">
       <canvas id="game-canvas" aria-label="Crucible Catoptric Game Canvas"></canvas>
 
-      <!-- Title / Main Menu Overlay -->
+      <!-- Full-Screen Steampunk Main Menu Overlay -->
       <section class="overlay overlay--menu" id="overlay-menu" aria-label="Main Menu">
-        <div class="foundry-panel menu-panel">
-          <div class="panel-corner tl"></div>
-          <div class="panel-corner tr"></div>
-          <div class="panel-corner bl"></div>
-          <div class="panel-corner br"></div>
+        <canvas id="menu-canvas" class="menu-bg-canvas" aria-hidden="true"></canvas>
+        <div class="menu-atmosphere" aria-hidden="true"></div>
 
-          <div class="menu-crest" aria-hidden="true">
-            <span class="crest-ring"></span>
-            <span class="crest-sun">☀</span>
-          </div>
+        <div class="menu-stage">
+          <header class="menu-hero">
+            <div class="menu-crest" aria-hidden="true">
+              <span class="crest-gear crest-gear--outer"></span>
+              <span class="crest-ring"></span>
+              <span class="crest-sun">☀</span>
+            </div>
 
-          <p class="menu-kicker">SOLAR FORGE &bull; CATOPTRIC ENGINE</p>
-          <h2 class="menu-title">CRUCIBLE CATOPTRIC</h2>
-          <p class="menu-description">
-            Channel golden sunlight across molten foundry chambers. Align parabolic
-            brass reflectors to awaken the ancient solar crucibles.
-          </p>
+            <p class="menu-kicker">SOLAR FORGE &bull; CATOPTRIC ENGINE</p>
+            <h1 class="menu-title" data-text="CRUCIBLE CATOPTRIC">CRUCIBLE CATOPTRIC</h1>
+            <div class="title-filigree" aria-hidden="true">
+              <span class="filigree-line"></span>
+              <span class="filigree-gem">◆</span>
+              <span class="filigree-line"></span>
+            </div>
+            <p class="menu-description">
+              Channel golden sunlight across molten foundry chambers. Align parabolic
+              brass reflectors to awaken the ancient solar crucibles.
+            </p>
+          </header>
 
-          <div class="menu-buttons">
-            <button class="btn btn-primary btn-lg" id="btn-start" type="button">
-              Enter Foundry
+          <nav class="menu-nav" aria-label="Primary Menu">
+            <button class="steampunk-btn steampunk-btn--play" id="btn-start" type="button">
+              <span class="btn-rivet tl"></span><span class="btn-rivet tr"></span>
+              <span class="btn-rivet bl"></span><span class="btn-rivet br"></span>
+              <span class="btn-sheen" aria-hidden="true"></span>
+              <span class="btn-icon" aria-hidden="true">☀</span>
+              <span class="btn-label">PLAY GAME</span>
             </button>
-            <button class="btn btn-brass btn-lg" id="btn-open-levels" type="button">
-              Select Chamber (5)
-            </button>
-          </div>
 
-          <div class="controls-legend">
-            <div class="legend-item">
-              <kbd>Click / Drag</kbd>
-              <span>Select &amp; Position Reflector</span>
+            <div class="menu-nav-grid">
+              <button class="steampunk-btn steampunk-btn--brass" id="btn-open-levels" type="button">
+                <span class="btn-rivet tl"></span><span class="btn-rivet tr"></span>
+                <span class="btn-rivet bl"></span><span class="btn-rivet br"></span>
+                <span class="btn-icon" aria-hidden="true">⚙</span>
+                <span class="btn-label">LEVELS</span>
+              </button>
+
+              <button class="steampunk-btn steampunk-btn--brass" id="btn-how-to-play" type="button">
+                <span class="btn-rivet tl"></span><span class="btn-rivet tr"></span>
+                <span class="btn-rivet bl"></span><span class="btn-rivet br"></span>
+                <span class="btn-icon" aria-hidden="true">◈</span>
+                <span class="btn-label">HOW TO PLAY</span>
+              </button>
+
+              <button class="steampunk-btn steampunk-btn--brass" id="btn-settings" type="button">
+                <span class="btn-rivet tl"></span><span class="btn-rivet tr"></span>
+                <span class="btn-rivet bl"></span><span class="btn-rivet br"></span>
+                <span class="btn-icon" aria-hidden="true">⚒</span>
+                <span class="btn-label">SETTINGS</span>
+              </button>
+
+              <button class="steampunk-btn steampunk-btn--brass" id="btn-credits" type="button">
+                <span class="btn-rivet tl"></span><span class="btn-rivet tr"></span>
+                <span class="btn-rivet bl"></span><span class="btn-rivet br"></span>
+                <span class="btn-icon" aria-hidden="true">✦</span>
+                <span class="btn-label">CREDITS</span>
+              </button>
             </div>
-            <div class="legend-item">
-              <kbd>Q / E</kbd> or <kbd>Wheel</kbd>
-              <span>Rotate Parabolic Mirror</span>
+          </nav>
+
+          <footer class="menu-footer-note">
+            <span>5 FOUNDRY CHAMBERS READY</span>
+            <span class="dot">&bull;</span>
+            <span>HTML5 CANVAS CATOPTRIC ENGINE</span>
+          </footer>
+        </div>
+      </section>
+
+      <!-- How To Play Modal -->
+      <section class="overlay overlay--modal hidden" id="overlay-howto" aria-label="How To Play">
+        <div class="foundry-panel modal-panel">
+          <div class="panel-corner tl"></div><div class="panel-corner tr"></div>
+          <div class="panel-corner bl"></div><div class="panel-corner br"></div>
+          <div class="panel-header">
+            <div>
+              <p class="panel-kicker">ARTIFICER MANUAL</p>
+              <h2 class="panel-title">HOW TO PLAY</h2>
             </div>
-            <div class="legend-item">
-              <kbd>WASD / Arrows</kbd>
-              <span>Nudge Selected</span>
+            <button class="btn btn-ghost" id="btn-close-howto" type="button">Close</button>
+          </div>
+          <div class="howto-grid">
+            <div class="howto-card">
+              <h3>1. Select &amp; Position</h3>
+              <p>Click any parabolic brass reflector to select it, then drag it across the foundry floor or nudge it with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>Arrows</kbd>.</p>
             </div>
-            <div class="legend-item">
-              <kbd>R</kbd> / <kbd>Esc</kbd>
-              <span>Reset / Pause</span>
+            <div class="howto-card">
+              <h3>2. Aim the Mirror</h3>
+              <p>Rotate the selected reflector using <kbd>Q</kbd> / <kbd>E</kbd> or your mouse <kbd>Scroll Wheel</kbd> to align its golden focal normal.</p>
+            </div>
+            <div class="howto-card">
+              <h3>3. Channel Sunlight</h3>
+              <p>Redirect beams from the Solar Emitter around obsidian baffles and into every Solar Crucible receiver.</p>
+            </div>
+            <div class="howto-card">
+              <h3>4. Quick Controls</h3>
+              <p>Press <kbd>Tab</kbd> to cycle reflectors, <kbd>1</kbd>–<kbd>5</kbd> to switch chambers, <kbd>R</kbd> to reset, and <kbd>Esc</kbd> to pause.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings Modal -->
+      <section class="overlay overlay--modal hidden" id="overlay-settings" aria-label="Settings">
+        <div class="foundry-panel modal-panel modal-panel--sm">
+          <div class="panel-corner tl"></div><div class="panel-corner tr"></div>
+          <div class="panel-corner bl"></div><div class="panel-corner br"></div>
+          <div class="panel-header">
+            <div>
+              <p class="panel-kicker">FORGE CALIBRATION</p>
+              <h2 class="panel-title">SETTINGS</h2>
+            </div>
+            <button class="btn btn-ghost" id="btn-close-settings" type="button">Close</button>
+          </div>
+          <div class="settings-list">
+            <label class="setting-row">
+              <span class="setting-info">
+                <strong>Floating Sparks &amp; Embers</strong>
+                <small>Molten particle density in foundry</small>
+              </span>
+              <select id="setting-embers" class="steampunk-select">
+                <option value="high" selected>High</option>
+                <option value="low">Low</option>
+                <option value="off">Off</option>
+              </select>
+            </label>
+            <label class="setting-row">
+              <span class="setting-info">
+                <strong>Animated Machinery</strong>
+                <small>Gears, pistons &amp; catoptric lenses</small>
+              </span>
+              <input id="setting-machinery" type="checkbox" class="steampunk-toggle" checked />
+            </label>
+            <label class="setting-row">
+              <span class="setting-info">
+                <strong>Atmospheric Lava Glow</strong>
+                <small>Heat shimmer and golden bloom</small>
+              </span>
+              <input id="setting-glow" type="checkbox" class="steampunk-toggle" checked />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Credits Modal -->
+      <section class="overlay overlay--modal hidden" id="overlay-credits" aria-label="Credits">
+        <div class="foundry-panel modal-panel modal-panel--sm">
+          <div class="panel-corner tl"></div><div class="panel-corner tr"></div>
+          <div class="panel-corner bl"></div><div class="panel-corner br"></div>
+          <div class="panel-header">
+            <div>
+              <p class="panel-kicker">FOUNDRY ARCHIVES</p>
+              <h2 class="panel-title">CREDITS</h2>
+            </div>
+            <button class="btn btn-ghost" id="btn-close-credits" type="button">Close</button>
+          </div>
+          <div class="credits-body">
+            <p class="credits-lead">CRUCIBLE CATOPTRIC</p>
+            <p class="credits-sub">A Fantasy-Industrial Optical Puzzle Experience</p>
+            <div class="credits-list">
+              <div><span>Game Design &amp; Architecture</span><strong>Crucible Forge</strong></div>
+              <div><span>Steampunk UI &amp; Visuals</span><strong>HTML5 Canvas &amp; CSS3</strong></div>
+              <div><span>Catoptric Engine</span><strong>Vanilla JavaScript</strong></div>
             </div>
           </div>
         </div>
