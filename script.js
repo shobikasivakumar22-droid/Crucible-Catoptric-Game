@@ -151,59 +151,70 @@ const LEVELS = [
   {
     id: 3,
     code: "CHAMBER III",
-    name: "Slag Conduit",
-    subtitle: "Navigate around cast-iron baffles",
+    name: "THE MOLTEN MAZE",
+    subtitle: "Three receivers, maze walls & moving sunlight",
+    objective: "Route the sweeping sunbeam through the molten maze to energize R1, R2 & R3",
     difficulty: "Journeyman",
     lavaChannels: [
-      { x1: 0.08, y1: 0.18, x2: 0.92, y2: 0.18, width: 20 },
-      { x1: 0.08, y1: 0.82, x2: 0.92, y2: 0.82, width: 20 },
+      { x1: 0.08, y1: 0.12, x2: 0.92, y2: 0.12, width: 18 },
+      { x1: 0.08, y1: 0.88, x2: 0.92, y2: 0.88, width: 18 },
+      { x1: 0.20, y1: 0.34, x2: 0.20, y2: 0.88, width: 16 },
+      { x1: 0.50, y1: 0.12, x2: 0.50, y2: 0.64, width: 16 },
+      { x1: 0.72, y1: 0.32, x2: 0.72, y2: 0.64, width: 16 },
     ],
     slagAreas: [
-      { x: 0.28, y: 0.22, rx: 0.06, ry: 0.04, rot: 0.1 },
-      { x: 0.70, y: 0.78, rx: 0.07, ry: 0.04, rot: -0.15 },
+      { x: 0.26, y: 0.18, rx: 0.05, ry: 0.035, rot: 0.15 },
+      { x: 0.68, y: 0.84, rx: 0.06, ry: 0.035, rot: -0.1 },
     ],
     slagHazards: [
-      { id: "H1", x: 0.40, y: 0.34, rx: 0.05, ry: 0.05, cycle: 9.5, offset: 0 },
-      { id: "H2", x: 0.74, y: 0.48, rx: 0.05, ry: 0.05, cycle: 9.5, offset: 4.75 },
+      { id: "H1", x: 0.50, y: 0.76, rx: 0.048, ry: 0.048, cycle: 11, offset: 0 },
+      { id: "H2", x: 0.84, y: 0.42, rx: 0.048, ry: 0.048, cycle: 11, offset: 5.5 },
     ],
     platforms: [
-      { x: 0.08, y: 0.38, w: 0.14, h: 0.24 },
-      { x: 0.24, y: 0.26, w: 0.14, h: 0.20 },
-      { x: 0.56, y: 0.26, w: 0.36, h: 0.48 },
+      { x: 0.06, y: 0.15, w: 0.34, h: 0.15 },
+      { x: 0.28, y: 0.36, w: 0.13, h: 0.48 },
+      { x: 0.56, y: 0.66, w: 0.34, h: 0.18 },
+      { x: 0.55, y: 0.15, w: 0.35, h: 0.15 },
     ],
     pipes: [
-      { points: [[0.04, 0.07], [0.96, 0.07]], radius: 7, valves: [{ x: 0.50, y: 0.07 }] },
-      { points: [[0.04, 0.93], [0.96, 0.93]], radius: 7, valves: [{ x: 0.50, y: 0.93 }] },
+      { points: [[0.04, 0.06], [0.96, 0.06]], radius: 7, valves: [{ x: 0.50, y: 0.06 }] },
+      { points: [[0.04, 0.94], [0.96, 0.94]], radius: 7, valves: [{ x: 0.50, y: 0.94 }] },
     ],
     furnaces: [
-      { x: 0.14, y: 0.12, scale: 0.82 },
-      { x: 0.86, y: 0.12, scale: 0.82 },
+      { x: 0.12, y: 0.82, scale: 0.85 },
+      { x: 0.91, y: 0.14, scale: 0.82 },
     ],
     machinery: [
-      { x: 0.48, y: 0.28, r: 22, teeth: 10, speed: 0.6 },
-      { x: 0.48, y: 0.72, r: 22, teeth: 10, speed: -0.6 },
+      { x: 0.44, y: 0.30, r: 22, teeth: 10, speed: 0.55 },
+      { x: 0.64, y: 0.50, r: 24, teeth: 10, speed: -0.48 },
     ],
     braziers: [
-      { x: 0.14, y: 0.74 },
-      { x: 0.91, y: 0.50 },
+      { x: 0.14, y: 0.46 },
+      { x: 0.92, y: 0.62 },
     ],
-    emitter: { x: 0.14, y: 0.50, angle: -0.35 },
+    emitter: { x: 0.10, y: 0.22, angle: 0, oscillateAngle: { amp: 0.042, speed: 0.65 } },
     receivers: [
-      { id: "R1", x: 0.86, y: 0.36, radius: 24, locked: false },
-      { id: "R2", x: 0.86, y: 0.66, radius: 24, locked: true },
+      { id: "R1", x: 0.34, y: 0.44, radius: 22, locked: false },
+      { id: "R2", x: 0.62, y: 0.76, radius: 22, locked: true },
+      { id: "R3", x: 0.60, y: 0.22, radius: 22, locked: true },
     ],
     obstacles: [
-      { id: "B1", x: 0.45, y: 0.36, w: 0.06, h: 0.28, retracted: false },
+      { id: "B1", x: 0.29, y: 0.56, w: 0.10, h: 0.04, retracted: false },
+      { id: "B2", x: 0.79, y: 0.54, w: 0.10, h: 0.04, retracted: false },
+      { id: "B3", x: 0.48, y: 0.16, w: 0.04, h: 0.42, retracted: false },
+      { id: "B4", x: 0.64, y: 0.34, w: 0.04, h: 0.28, retracted: false },
     ],
     switches: [
-      { id: "S1", type: "lever", x: 0.26, y: 0.66, active: false, targetId: "B1", label: "Center Gate" },
-      { id: "S2", type: "gear", x: 0.26, y: 0.26, active: false, targetReflectors: ["M1", "M3"], label: "Mirrors M1/M3 +45°" },
-      { id: "S3", type: "plate", x: 0.64, y: 0.50, active: false, unlockReceivers: ["R2"], label: "Unlock R2" },
+      { id: "S1", type: "lever", x: 0.23, y: 0.56, active: false, targetId: "B1", label: "West Gate" },
+      { id: "S2", type: "gear", x: 0.12, y: 0.62, active: false, targetReflectors: ["M1", "M3"], label: "Rotate M1/M3 +45°" },
+      { id: "S3", type: "plate", x: 0.84, y: 0.76, active: false, unlockReceivers: ["R2", "R3"], label: "Unlock R2 & R3" },
+      { id: "S4", type: "lever", x: 0.74, y: 0.54, active: false, targetId: "B2", label: "East Gate" },
     ],
     reflectors: [
-      { id: "M1", x: 0.30, y: 0.36, angle: 0.6, radius: 32, movable: true },
-      { id: "M2", x: 0.64, y: 0.64, angle: -0.5, radius: 32, movable: true },
-      { id: "M3", x: 0.64, y: 0.34, angle: 2.4, radius: 32, movable: true },
+      { id: "M1", x: 0.34, y: 0.22, angle: Math.PI * 0.5, radius: 31, movable: false },
+      { id: "M2", x: 0.22, y: 0.76, angle: -Math.PI * 0.25, radius: 31, movable: true },
+      { id: "M3", x: 0.84, y: 0.22, angle: Math.PI * 0.5, radius: 31, movable: false },
+      { id: "M4", x: 0.72, y: 0.66, angle: -Math.PI * 0.75, radius: 31, movable: true },
     ],
   },
   {
@@ -2419,7 +2430,10 @@ class GameEngine {
       furnaces: (blueprint.furnaces || []).map((f) => ({ ...f })),
       machinery: (blueprint.machinery || []).map((m) => ({ ...m })),
       braziers: (blueprint.braziers || []).map((b) => ({ ...b })),
-      emitter: { ...blueprint.emitter },
+      emitter: {
+        ...blueprint.emitter,
+        baseAngle: blueprint.emitter.angle,
+      },
       receivers: blueprint.receivers.map((r) => ({
         ...r,
         locked: Boolean(r.locked),
@@ -2962,6 +2976,12 @@ class GameEngine {
 
     this._updateControls(dt);
     if (this.state === GameState.PLAYING && this.scene) {
+      if (this.scene.emitter.oscillateAngle) {
+        const osc = this.scene.emitter.oscillateAngle;
+        this.scene.emitter.angle =
+          this.scene.emitter.baseAngle + Math.sin(this.elapsedTime * osc.speed) * osc.amp;
+      }
+
       this._updateSlagHazards(this.elapsedTime);
       this._updatePressurePlates();
 
@@ -3002,7 +3022,8 @@ class GameEngine {
         const lockTarget = rec.locked ? 1 : 0;
         rec.lockProgress += (lockTarget - rec.lockProgress) * Math.min(1, dt * 10);
         const target = rec.energized ? 1 : 0;
-        rec.charge += (target - rec.charge) * Math.min(1, dt * 6);
+        const rate = rec.energized ? 6 : 1.4;
+        rec.charge += (target - rec.charge) * Math.min(1, dt * rate);
       }
 
       this._updateObjectiveAndTutorial();
