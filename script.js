@@ -81,7 +81,7 @@ const LEVELS = [
     obstacles: [{ id: "B1", x: 0.48, y: 0.22, w: 0.06, h: 0.18, retracted: false }],
     switches: [{ id: "S1", x: 0.24, y: 0.28, active: false, targetId: "B1", label: "Baffle Gate" }],
     reflectors: [
-      { id: "M1", x: 0.50, y: 0.54, angle: -Math.PI / 4, radius: 34, movable: true },
+      { id: "M1", x: 0.50, y: 0.50, angle: -2.65, radius: 34, movable: true },
     ],
   },
   {
@@ -429,6 +429,220 @@ class InputManager {
 }
 
 /* --------------------------------------------------------------------------
+   4B. Catoptric Optics & Ray-Tracing Engine (Phase 05)
+   -------------------------------------------------------------------------- */
+class CatoptricEngine {
+  constructor(maxBounces = 12) {
+    this.maxBounces = maxBounces;
+  }
+
+  trace(scene, width, height) {
+    if (!scene || width <= 0 || height <= 0) return;
+
+    // Reset receiver energized flags before tracing
+    for (const rec of scene.receivers) {
+      rec.energized = false;
+    }
+
+    const segments = [];
+    const impacts = [];
+
+    let ox = scene.emitter.x * width;
+    let oy = scene.emitter.y * height;
+    let dx = Math.cos(scene.emitter.angle);
+    let dy = Math.sin(scene.emitter.angle);
+
+    // Start ray just outside emitter housing
+    ox += dx * 22;
+    oy += dy * 22;
+
+    for (let bounce = 0; bounce < this.maxBounces; bounce++) {
+      let closest = this._intersectBounds(ox, oy, dx, dy, width, height);
+
+      // 1. Check active (non-retracted) obsidian-iron obstacles
+      for (const obs of scene.obstacles) {
+        if (obs.retracted) continue;
+        const hit = this._intersectAABB(
+          ox,
+          oy,
+          dx,
+          dy,
+          obs.x * width,
+          obs.y * height,
+          obs.w * width,
+          obs.h * height
+        );
+        if (hit && hit.t < closest.t) {
+          closest = { ...hit, type: "block" };
+        }
+      }
+
+      // 2. Check solar receivers
+      for (const rec of scene.receivers) {
+        const hit = this._intersectCircle(
+          ox,
+          oy,
+          dx,
+          dy,
+          rec.x * width,
+          rec.y * height,
+          rec.radius * 0.85
+        );
+        if (hit && hit.t < closest.t) {
+          closest = { ...hit, type: "receive", receiver: rec };
+        }
+      }
+
+      // 3. Check parabolic reflectors
+      for (const ref of scene.reflectors) {
+        const hit = this._intersectParabolicMirror(ox, oy, dx, dy, ref, width, height);
+        if (hit && hit.t < closest.t) {
+          closest = hit;
+        }
+      }
+
+      segments.push({
+        x1: ox,
+        y1: oy,
+        x2: closest.x,
+        y2: closest.y,
+        bounce,
+      });
+
+      if (closest.type === "receive") {
+        closest.receiver.energized = true;
+        impacts.push({ x: closest.x, y: closest.y, type: "receive" });
+        break;
+      }
+
+      if (closest.type === "reflect") {
+        impacts.push({ x: closest.x, y: closest.y, type: "reflect" });
+        // Specular reflection: R = D - 2 * (D · N) * N
+        const dot = dx * closest.nx + dy * closest.ny;
+        const rx = dx - 2 * dot * closest.nx;
+        const ry = dy - 2 * dot * closest.ny;
+        const len = Math.hypot(rx, ry) || 1;
+        dx = rx / len;
+        dy = ry / len;
+        ox = closest.x + dx * 1.5;
+        oy = closest.y + dy * 1.5;
+        continue;
+      }
+
+      // Blocked by obstacle, mirror back, or chamber wall
+      if (closest.type === "block") {
+        impacts.push({ x: closest.x, y: closest.y, type: "block" });
+      }
+      break;
+    }
+
+    scene.beamSegments = segments;
+    scene.beamImpacts = impacts;
+  }
+
+  _intersectBounds(ox, oy, dx, dy, width, height) {
+    let minT = Infinity;
+    if (dx > 1e-6) minT = Math.min(minT, (width - ox) / dx);
+    else if (dx < -1e-6) minT = Math.min(minT, -ox / dx);
+    if (dy > 1e-6) minT = Math.min(minT, (height - oy) / dy);
+    else if (dy < -1e-6) minT = Math.min(minT, -oy / dy);
+
+    if (!Number.isFinite(minT) || minT < 0) minT = 2000;
+    return {
+      t: minT,
+      x: ox + dx * minT,
+      y: oy + dy * minT,
+      type: "wall",
+    };
+  }
+
+  _intersectAABB(ox, oy, dx, dy, rx, ry, rw, rh) {
+    const invX = Math.abs(dx) > 1e-8 ? 1 / dx : 1e8;
+    const invY = Math.abs(dy) > 1e-8 ? 1 / dy : 1e8;
+
+    const t1 = (rx - ox) * invX;
+    const t2 = (rx + rw - ox) * invX;
+    const t3 = (ry - oy) * invY;
+    const t4 = (ry + rh - oy) * invY;
+
+    const tmin = Math.max(Math.min(t1, t2), Math.min(t3, t4));
+    const tmax = Math.min(Math.max(t1, t2), Math.max(t3, t4));
+
+    if (tmax < 0 || tmin > tmax || tmin <= 0.5) return null;
+    return {
+      t: tmin,
+      x: ox + dx * tmin,
+      y: oy + dy * tmin,
+    };
+  }
+
+  _intersectCircle(ox, oy, dx, dy, cx, cy, r) {
+    const fx = ox - cx;
+    const fy = oy - cy;
+    const b = 2 * (fx * dx + fy * dy);
+    const c = fx * fx + fy * fy - r * r;
+    const disc = b * b - 4 * c;
+    if (disc < 0) return null;
+
+    const sqrtD = Math.sqrt(disc);
+    const t1 = (-b - sqrtD) / 2;
+    const t2 = (-b + sqrtD) / 2;
+    const t = t1 > 0.5 ? t1 : t2 > 0.5 ? t2 : -1;
+    if (t <= 0.5) return null;
+
+    return {
+      t,
+      x: ox + dx * t,
+      y: oy + dy * t,
+    };
+  }
+
+  _intersectParabolicMirror(ox, oy, dx, dy, ref, width, height) {
+    // Mirror arc center is offset forward along ref.angle by (ref.radius - 4)
+    // so the concave reflective dish faces +ref.angle (toward the gold handle).
+    const mx = ref.x * width;
+    const my = ref.y * height;
+    const R = ref.radius;
+    const arcCenterOffset = R - 4;
+    const cx = mx + Math.cos(ref.angle) * arcCenterOffset;
+    const cy = my + Math.sin(ref.angle) * arcCenterOffset;
+
+    const fx = ox - cx;
+    const fy = oy - cy;
+    const b = 2 * (fx * dx + fy * dy);
+    const c = fx * fx + fy * fy - R * R;
+    const disc = b * b - 4 * c;
+    if (disc < 0) return null;
+
+    const sqrtD = Math.sqrt(disc);
+    const candidates = [(-b - sqrtD) / 2, (-b + sqrtD) / 2].filter((t) => t > 0.5);
+
+    const backAngle = ref.angle + Math.PI;
+    const halfSpan = 0.80;
+
+    for (const t of candidates) {
+      const hx = ox + dx * t;
+      const hy = oy + dy * t;
+      const angFromCenter = Math.atan2(hy - cy, hx - cx);
+      const diff = Math.atan2(Math.sin(angFromCenter - backAngle), Math.cos(angFromCenter - backAngle));
+
+      if (Math.abs(diff) <= halfSpan) {
+        // Inward concave normal points from hit point toward arc center (cx, cy)
+        const nx = (cx - hx) / R;
+        const ny = (cy - hy) / R;
+        const facing = dx * nx + dy * ny;
+
+        if (facing < -0.02) {
+          return { t, x: hx, y: hy, nx, ny, type: "reflect" };
+        }
+        return { t, x: hx, y: hy, type: "block" };
+      }
+    }
+    return null;
+  }
+}
+
+/* --------------------------------------------------------------------------
    5. Modular 2D Canvas Foundry Renderer
    -------------------------------------------------------------------------- */
 class FoundryRenderer {
@@ -468,6 +682,8 @@ class FoundryRenderer {
         width,
         height
       );
+      this.drawSunbeams(scene.beamSegments || [], timeSec, settings.glow);
+      this.drawBeamImpacts(scene.beamImpacts || [], timeSec, settings.glow);
       this.drawSunEmitter(scene.emitter, timeSec, width, height, settings.glow);
       this.drawReceivers(scene.receivers || [], timeSec, width, height, settings.glow);
       this.drawReflectors(
@@ -1083,6 +1299,90 @@ class FoundryRenderer {
     }
   }
 
+  drawSunbeams(segments, timeSec, glowEnabled) {
+    if (!segments.length) return;
+    const ctx = this.ctx;
+    const pulse = 0.85 + Math.sin(timeSec * 5.2) * 0.15;
+
+    ctx.save();
+    ctx.lineCap = "round";
+
+    for (const seg of segments) {
+      // 1. Soft wide golden outer bloom
+      if (glowEnabled) {
+        ctx.strokeStyle = `rgba(255, 200, 72, ${0.18 * pulse})`;
+        ctx.lineWidth = 18;
+        ctx.beginPath();
+        ctx.moveTo(seg.x1, seg.y1);
+        ctx.lineTo(seg.x2, seg.y2);
+        ctx.stroke();
+      }
+
+      // 2. Warm amber sunbeam body
+      ctx.strokeStyle = `rgba(255, 218, 102, ${0.62 * pulse})`;
+      ctx.lineWidth = 6.5;
+      ctx.beginPath();
+      ctx.moveTo(seg.x1, seg.y1);
+      ctx.lineTo(seg.x2, seg.y2);
+      ctx.stroke();
+
+      // 3. Incandescent solar core
+      ctx.strokeStyle = "#fff9e2";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(seg.x1, seg.y1);
+      ctx.lineTo(seg.x2, seg.y2);
+      ctx.stroke();
+
+      // 4. Animated photon stream travelling along ray direction
+      ctx.strokeStyle = "#ffffff";
+      ctx.globalAlpha = 0.78;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([10, 24]);
+      ctx.lineDashOffset = -timeSec * 140;
+      ctx.beginPath();
+      ctx.moveTo(seg.x1, seg.y1);
+      ctx.lineTo(seg.x2, seg.y2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.restore();
+  }
+
+  drawBeamImpacts(impacts, timeSec, glowEnabled) {
+    if (!impacts.length) return;
+    const ctx = this.ctx;
+    const pulse = 1 + Math.sin(timeSec * 7) * 0.18;
+
+    for (const imp of impacts) {
+      ctx.save();
+      ctx.translate(imp.x, imp.y);
+
+      const isBlock = imp.type === "block";
+      const radius = (isBlock ? 10 : 15) * pulse;
+
+      if (glowEnabled) {
+        const grad = ctx.createRadialGradient(0, 0, 1, 0, 0, radius * 1.8);
+        grad.addColorStop(0, isBlock ? "rgba(255, 130, 50, 0.85)" : "rgba(255, 245, 195, 0.95)");
+        grad.addColorStop(0.5, isBlock ? "rgba(255, 72, 0, 0.35)" : "rgba(255, 205, 75, 0.45)");
+        grad.addColorStop(1, "rgba(255, 200, 60, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = isBlock ? "#ffb066" : "#fffbe8";
+      ctx.beginPath();
+      ctx.arc(0, 0, isBlock ? 3.5 : 4.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+  }
+
   drawSunEmitter(emitter, timeSec, width, height, glowEnabled) {
     const ctx = this.ctx;
     const x = emitter.x * width;
@@ -1139,23 +1439,31 @@ class FoundryRenderer {
       const x = rec.x * width;
       const y = rec.y * height;
       const r = rec.radius;
+      const charge = rec.charge || 0;
+      const lit = rec.energized || charge > 0.05;
 
       ctx.save();
       ctx.translate(x, y);
 
       if (glowEnabled) {
-        const aura = ctx.createRadialGradient(0, 0, r * 0.3, 0, 0, r * 1.8);
-        aura.addColorStop(0, `rgba(255, 212, 94, ${0.24 * shimmer})`);
+        const auraRadius = r * (1.8 + charge * 1.4);
+        const aura = ctx.createRadialGradient(0, 0, r * 0.25, 0, 0, auraRadius);
+        aura.addColorStop(
+          0,
+          lit
+            ? `rgba(255, 240, 160, ${0.45 + 0.4 * charge})`
+            : `rgba(255, 212, 94, ${0.24 * shimmer})`
+        );
         aura.addColorStop(1, "rgba(255, 212, 94, 0)");
         ctx.fillStyle = aura;
         ctx.beginPath();
-        ctx.arc(0, 0, r * 1.8, 0, Math.PI * 2);
+        ctx.arc(0, 0, auraRadius, 0, Math.PI * 2);
         ctx.fill();
       }
 
       // Four brass collector fins
-      ctx.fillStyle = "#3a2b18";
-      ctx.strokeStyle = THEME.brassMid;
+      ctx.fillStyle = lit ? "#5c421e" : "#3a2b18";
+      ctx.strokeStyle = lit ? THEME.sunGold : THEME.brassMid;
       ctx.lineWidth = 1.8;
       for (let i = 0; i < 4; i++) {
         ctx.save();
@@ -1167,18 +1475,20 @@ class FoundryRenderer {
 
       // Outer crucible ring
       ctx.fillStyle = "#1a1412";
-      ctx.strokeStyle = THEME.brassBright;
-      ctx.lineWidth = 2.8;
+      ctx.strokeStyle = lit ? "#fff0a8" : THEME.brassBright;
+      ctx.lineWidth = lit ? 3.2 : 2.8;
       ctx.beginPath();
       ctx.arc(0, 0, r, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Rotating solar rune ring
+      // Rotating solar rune ring (accelerates when energized)
       ctx.save();
-      ctx.rotate(timeSec * 0.45);
-      ctx.strokeStyle = `rgba(255, 212, 94, ${0.5 * shimmer})`;
-      ctx.lineWidth = 2;
+      ctx.rotate(timeSec * (0.45 + charge * 2.2));
+      ctx.strokeStyle = lit
+        ? `rgba(255, 245, 190, ${0.75 + 0.25 * shimmer})`
+        : `rgba(255, 212, 94, ${0.5 * shimmer})`;
+      ctx.lineWidth = lit ? 2.6 : 2;
       ctx.setLineDash([6, 5]);
       ctx.beginPath();
       ctx.arc(0, 0, r * 0.66, 0, Math.PI * 2);
@@ -1186,9 +1496,11 @@ class FoundryRenderer {
       ctx.restore();
 
       // Crystal core
-      ctx.fillStyle = `rgba(255, 198, 82, ${0.35 * shimmer})`;
+      ctx.fillStyle = lit
+        ? `rgba(255, 245, 195, ${0.65 + 0.35 * charge})`
+        : `rgba(255, 198, 82, ${0.35 * shimmer})`;
       ctx.beginPath();
-      ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2);
+      ctx.arc(0, 0, r * (0.42 + charge * 0.14), 0, Math.PI * 2);
       ctx.fill();
 
       ctx.restore();
@@ -1243,26 +1555,27 @@ class FoundryRenderer {
 
       ctx.rotate(ref.angle);
 
-      // Parabolic brass backing
+      // Concave parabolic dish facing +x (toward the gold handle)
+      const arcCenter = ref.radius - 4;
       ctx.strokeStyle = THEME.brassMid;
-      ctx.lineWidth = 7;
+      ctx.lineWidth = 7.5;
       ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.arc(-8, 0, ref.radius, -0.78, 0.78);
+      ctx.arc(arcCenter, 0, ref.radius, Math.PI - 0.80, Math.PI + 0.80);
       ctx.stroke();
 
-      // Reflective silver-gold inner face
+      // Reflective silver-gold inner concave face
       ctx.strokeStyle = THEME.mirrorSilver;
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 3.2;
       ctx.beginPath();
-      ctx.arc(-6, 0, ref.radius - 1, -0.74, 0.74);
+      ctx.arc(arcCenter, 0, ref.radius - 1.5, Math.PI - 0.76, Math.PI + 0.76);
       ctx.stroke();
 
       // Focal normal indicator
       ctx.strokeStyle = isSelected ? THEME.sunGold : "rgba(240, 194, 108, 0.5)";
       ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.moveTo(ref.radius - 8, 0);
+      ctx.moveTo(4, 0);
       ctx.lineTo(ref.radius + (isSelected ? 18 : 12), 0);
       ctx.stroke();
 
@@ -1523,6 +1836,7 @@ class GameEngine {
     this.ctx = this.canvas.getContext("2d");
 
     this.renderer = new FoundryRenderer(this.ctx);
+    this.catoptric = new CatoptricEngine(12);
     this.menuBackdrop = new MenuBackdropRenderer(document.getElementById("menu-canvas"));
     this.particles = new ParticleSystem(45);
 
@@ -1721,7 +2035,7 @@ class GameEngine {
       machinery: (blueprint.machinery || []).map((m) => ({ ...m })),
       braziers: (blueprint.braziers || []).map((b) => ({ ...b })),
       emitter: { ...blueprint.emitter },
-      receivers: blueprint.receivers.map((r) => ({ ...r })),
+      receivers: blueprint.receivers.map((r) => ({ ...r, energized: false, charge: 0 })),
       obstacles: blueprint.obstacles.map((o) => ({ ...o })),
       switches: (blueprint.switches || []).map((s) => ({ ...s })),
       reflectors: blueprint.reflectors.map((m) => ({ ...m })),
@@ -2075,6 +2389,13 @@ class GameEngine {
     }
 
     this._updateControls(dt);
+    if (this.scene) {
+      this.catoptric.trace(this.scene, this.width, this.height);
+      for (const rec of this.scene.receivers) {
+        const target = rec.energized ? 1 : 0;
+        rec.charge += (target - rec.charge) * Math.min(1, dt * 6);
+      }
+    }
     this.renderer.renderFrame(
       this.scene,
       this.elapsedTime,
