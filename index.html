@@ -244,12 +244,18 @@
       <!-- Level Select Overlay (Supports 5+ Playable Levels) -->
       <section class="overlay overlay--levels hidden" id="overlay-levels" aria-label="Chamber Select">
         <div class="foundry-panel levels-panel">
+          <div class="panel-corner tl"></div><div class="panel-corner tr"></div>
+          <div class="panel-corner bl"></div><div class="panel-corner br"></div>
           <div class="panel-header">
             <div>
               <p class="panel-kicker">CHAMBER REGISTRY</p>
               <h2 class="panel-title">Select Foundry Chamber</h2>
+              <p class="levels-summary" id="levels-summary">1 / 5 Unlocked &bull; 0 / 15 ★</p>
             </div>
-            <button class="btn btn-ghost" id="btn-close-levels" type="button">Close</button>
+            <div class="levels-header-actions">
+              <button class="btn btn-ghost" id="btn-reset-progress" type="button" title="Reset saved progress">Reset Progress</button>
+              <button class="btn btn-ghost" id="btn-close-levels" type="button">Close</button>
+            </div>
           </div>
           <div class="levels-grid" id="levels-grid">
             <!-- Populated dynamically from LevelRegistry -->
@@ -279,6 +285,7 @@
           <p class="panel-kicker">SOLAR CRUCIBLE AWAKENED</p>
           <h2 class="panel-title victory-title">CHAMBER COMPLETE</h2>
           <p class="victory-subtitle" id="victory-chamber-name">CHAMBER I — THE FIRST SPARK</p>
+          <div class="victory-stars" id="victory-stars" aria-label="Star Rating">★★★</div>
           <p class="victory-time" id="victory-time">Completion Time: 0.0s</p>
           <div class="menu-buttons">
             <button class="btn btn-primary" id="btn-next-level" type="button">Next Chamber</button>
@@ -294,7 +301,7 @@
       <span class="status-hint" id="status-hint">
         Click a parabolic reflector to select. Drag to move, Q/E or Scroll to rotate.
       </span>
-      <span class="status-phase">PHASE 13 &bull; LEVEL 5: THE GRAND CRUCIBLE</span>
+      <span class="status-phase">PHASE 14 &bull; LEVEL SELECTION &amp; PROGRESSION</span>
     </footer>
   </div>
 

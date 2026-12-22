@@ -50,6 +50,7 @@ const LEVELS = [
     subtitle: "Learn reflection & switch basics",
     objective: "Direct sunlight onto the Solar Crucible",
     difficulty: "Tutorial",
+    parTime: 25,
     tutorial: true,
     lavaChannels: [
       { x1: 0.08, y1: 0.88, x2: 0.92, y2: 0.88, width: 22 },
@@ -97,6 +98,7 @@ const LEVELS = [
     subtitle: "Dual-receiver relay & 45° gear switches",
     objective: "Align M1 & M2 via Gear Switch S2, open B1, and energize R1 & R2",
     difficulty: "Apprentice",
+    parTime: 45,
     lavaChannels: [
       { x1: 0.44, y1: 0.10, x2: 0.44, y2: 0.90, width: 22 },
       { x1: 0.10, y1: 0.90, x2: 0.90, y2: 0.90, width: 18 },
@@ -155,6 +157,7 @@ const LEVELS = [
     subtitle: "Three receivers, maze walls & moving sunlight",
     objective: "Route the sweeping sunbeam through the molten maze to energize R1, R2 & R3",
     difficulty: "Journeyman",
+    parTime: 65,
     lavaChannels: [
       { x1: 0.08, y1: 0.12, x2: 0.92, y2: 0.12, width: 18 },
       { x1: 0.08, y1: 0.88, x2: 0.92, y2: 0.88, width: 18 },
@@ -224,6 +227,7 @@ const LEVELS = [
     subtitle: "Four receivers, motorized mirror & triple slag hazards",
     objective: "Route sunlight through all 4 Solar Crucibles (R1–R4) past active slag hazards",
     difficulty: "Artificer",
+    parTime: 85,
     lavaChannels: [
       { x1: 0.08, y1: 0.10, x2: 0.92, y2: 0.10, width: 18 },
       { x1: 0.08, y1: 0.90, x2: 0.92, y2: 0.90, width: 18 },
@@ -298,6 +302,7 @@ const LEVELS = [
     subtitle: "Six reflectors, five receivers & master gear array",
     objective: "Align the Grand Gear Array (S3 & S4), unlock all crucibles, and awaken R1–R5",
     difficulty: "Grandmaster",
+    parTime: 110,
     isFinalLevel: true,
     lavaChannels: [
       { x1: 0.08, y1: 0.10, x2: 0.92, y2: 0.10, width: 18 },
@@ -2227,6 +2232,54 @@ class MenuBackdropRenderer {
   }
 }
 
+const PROGRESS_STORAGE_KEY = "crucible_catoptric_progress_v1";
+
+function getLevelIconSVG(levelId) {
+  switch (levelId) {
+    case 1:
+      // Solar spark & single parabolic dish
+      return `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9" cy="10" r="3.5" fill="currentColor" stroke="none"/>
+        <path d="M9 4v2M9 14v2M3 10h2M13 10h2M12 12l9 8"/>
+        <path d="M16 25a9 9 0 0 0 10-10" stroke-width="2.6"/>
+        <circle cx="21" cy="20" r="2" fill="currentColor" stroke="none"/>
+      </svg>`;
+    case 2:
+      // Interlocking rotating brass gears
+      return `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <circle cx="12" cy="13" r="5"/>
+        <circle cx="12" cy="13" r="1.8" fill="currentColor"/>
+        <path d="M12 5.5v2M12 18.5v2M4.5 13h2M17.5 13h2M6.8 7.8l1.4 1.4M15.8 16.8l1.4 1.4M17.2 7.8l-1.4 1.4M8.2 16.8l-1.4 1.4"/>
+        <circle cx="21.5" cy="21" r="4"/>
+        <circle cx="21.5" cy="21" r="1.5" fill="currentColor"/>
+        <path d="M21.5 15v1.8M21.5 25.2V27M15.5 21h1.8M25.7 21h1.8"/>
+      </svg>`;
+    case 3:
+      // Molten maze channels
+      return `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="4" width="24" height="24" rx="3"/>
+        <path d="M4 12h12v8H10v8"/>
+        <path d="M20 4v14h8"/>
+        <circle cx="23" cy="23" r="2.2" fill="currentColor" stroke="none"/>
+      </svg>`;
+    case 4:
+      // Blast furnace & flame
+      return `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 4h10v4H11z"/>
+        <path d="M6 27V14a10 10 0 0 1 20 0v13H6z"/>
+        <path d="M16 14c2.5 2.4 3.5 4.6 3.5 6.8a3.5 3.5 0 0 1-7 0c0-2.2 1-4.4 3.5-6.8z" fill="currentColor" stroke="none"/>
+        <path d="M11 27v-5M21 27v-5"/>
+      </svg>`;
+    default:
+      // Grand Crucible Crown & Solar Core
+      return `<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 23L7 10l5.5 5L16 7l3.5 8L25 10l2 13H5z"/>
+        <path d="M6 27h20"/>
+        <circle cx="16" cy="18" r="2.5" fill="currentColor" stroke="none"/>
+      </svg>`;
+  }
+}
+
 /* --------------------------------------------------------------------------
    6. Game Engine & State Management
    -------------------------------------------------------------------------- */
@@ -2263,6 +2316,7 @@ class GameEngine {
     this.elapsedTime = 0;
     this.levelElapsed = 0;
     this.levelCompleted = false;
+    this.progress = this._loadProgress();
 
     this._cacheDOM();
     this._buildLevelCards();
@@ -2294,12 +2348,14 @@ class GameEngine {
       overlaySettings: document.getElementById("overlay-settings"),
       overlayCredits: document.getElementById("overlay-credits"),
       levelsGrid: document.getElementById("levels-grid"),
+      levelsSummary: document.getElementById("levels-summary"),
       hudLevelLabel: document.getElementById("hud-level-label"),
       hudStateValue: document.getElementById("hud-state-value"),
       hudSelectedValue: document.getElementById("hud-selected-value"),
       hudAngleValue: document.getElementById("hud-angle-value"),
       pauseChamberName: document.getElementById("pause-chamber-name"),
       victoryChamberName: document.getElementById("victory-chamber-name"),
+      victoryStars: document.getElementById("victory-stars"),
       victoryTime: document.getElementById("victory-time"),
       btnNextLevel: document.getElementById("btn-next-level"),
       stageObjective: document.getElementById("stage-objective"),
@@ -2311,24 +2367,110 @@ class GameEngine {
     };
   }
 
+  _loadProgress() {
+    const fallback = { unlockedMax: 1, records: {} };
+    try {
+      const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return {
+        unlockedMax: Math.max(1, Math.min(LEVELS.length, Number(parsed.unlockedMax) || 1)),
+        records: parsed.records && typeof parsed.records === "object" ? parsed.records : {},
+      };
+    } catch {
+      return fallback;
+    }
+  }
+
+  _saveProgress() {
+    try {
+      localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(this.progress));
+    } catch {
+      // Ignore storage quota or privacy mode errors
+    }
+  }
+
+  _resetProgress() {
+    this.progress = { unlockedMax: 1, records: {} };
+    this._saveProgress();
+    this.loadLevel(0);
+    this._buildLevelCards();
+  }
+
+  _calculateStars(levelId, timeSec) {
+    const lvl = LEVELS.find((l) => l.id === levelId);
+    const par = lvl?.parTime || 45;
+    if (timeSec <= par) return 3;
+    if (timeSec <= par * 1.65) return 2;
+    return 1;
+  }
+
   _buildLevelCards() {
     this.ui.levelsGrid.innerHTML = "";
+    let totalStars = 0;
+
     LEVELS.forEach((lvl, index) => {
+      const isUnlocked = lvl.id <= this.progress.unlockedMax;
+      const record = this.progress.records[lvl.id] || null;
+      const stars = record?.stars || 0;
+      const completed = Boolean(record?.completed);
+      totalStars += stars;
+
       const card = document.createElement("button");
       card.type = "button";
       card.className = "level-card";
+      if (!isUnlocked) {
+        card.classList.add("is-locked");
+        card.disabled = true;
+      }
+      if (index === this.currentLevelIndex && isUnlocked) {
+        card.classList.add("is-active");
+      }
       card.dataset.index = String(index);
+
+      const diffClass = `difficulty-badge--${lvl.difficulty.toLowerCase()}`;
+      const statusText = !isUnlocked
+        ? "LOCKED"
+        : completed
+        ? `CLEARED (${record.bestTime.toFixed(1)}s)`
+        : "READY";
+      const statusClass = !isUnlocked
+        ? "status-pill--locked"
+        : completed
+        ? "status-pill--completed"
+        : "status-pill--unlocked";
+
+      const starsHtml = [1, 2, 3]
+        .map((n) => `<span class="star ${n <= stars ? "is-earned" : ""}">★</span>`)
+        .join("");
+
       card.innerHTML = `
-        <span class="level-card-num">${lvl.code} &bull; ${lvl.difficulty.toUpperCase()}</span>
+        <div class="level-card-top">
+          <div class="level-icon-wrap" aria-hidden="true">${getLevelIconSVG(lvl.id)}</div>
+          <span class="difficulty-badge ${diffClass}">${lvl.difficulty}</span>
+        </div>
+        <span class="level-card-num">${lvl.code}</span>
         <span class="level-card-title">${lvl.name}</span>
         <span class="level-card-meta">${lvl.subtitle}</span>
+        <div class="level-card-footer">
+          <span class="status-pill ${statusClass}">${statusText}</span>
+          <span class="level-stars" aria-label="${stars} of 3 stars">${starsHtml}</span>
+        </div>
       `;
-      card.addEventListener("click", () => {
-        this.loadLevel(index);
-        this.setState(GameState.PLAYING);
-      });
+
+      if (isUnlocked) {
+        card.addEventListener("click", () => {
+          this.loadLevel(index);
+          this.setState(GameState.PLAYING);
+        });
+      }
+
       this.ui.levelsGrid.appendChild(card);
     });
+
+    if (this.ui.levelsSummary) {
+      this.ui.levelsSummary.textContent = `${this.progress.unlockedMax} / ${LEVELS.length} Chambers Unlocked • ${totalStars} / ${LEVELS.length * 3} ★`;
+    }
   }
 
   _bindUI() {
@@ -2343,6 +2485,9 @@ class GameEngine {
     });
     document.getElementById("btn-close-levels").addEventListener("click", () => {
       this.setState(this._returnToMenuOnLevelClose ? GameState.MENU : GameState.PLAYING);
+    });
+    document.getElementById("btn-reset-progress").addEventListener("click", () => {
+      this._resetProgress();
     });
     document.getElementById("btn-reset").addEventListener("click", () => {
       this.loadLevel(this.currentLevelIndex);
@@ -2518,6 +2663,10 @@ class GameEngine {
       this._returnToMenuOnLevelClose = true;
     } else if (nextState === GameState.PLAYING) {
       this._returnToMenuOnLevelClose = false;
+    }
+
+    if (nextState === GameState.LEVEL_SELECT) {
+      this._buildLevelCards();
     }
 
     this.ui.overlayMenu.classList.toggle("hidden", !showMenuBackdrop);
@@ -2781,9 +2930,9 @@ class GameEngine {
       return;
     }
 
-    // Quick chamber switch keys 1–5
+    // Quick chamber switch keys 1–5 (respects unlocked chambers)
     const num = parseInt(key, 10);
-    if (num >= 1 && num <= LEVELS.length) {
+    if (num >= 1 && num <= LEVELS.length && num <= this.progress.unlockedMax) {
       this.loadLevel(num - 1);
     }
   }
@@ -2991,11 +3140,29 @@ class GameEngine {
     if (this.levelCompleted) return;
     this.levelCompleted = true;
 
+    const levelId = this.scene.id;
+    const stars = this._calculateStars(levelId, this.levelElapsed);
+    const prev = this.progress.records[levelId];
+    this.progress.records[levelId] = {
+      completed: true,
+      stars: Math.max(stars, prev?.stars || 0),
+      bestTime: prev?.bestTime ? Math.min(prev.bestTime, this.levelElapsed) : this.levelElapsed,
+    };
+    if (levelId >= this.progress.unlockedMax && levelId < LEVELS.length) {
+      this.progress.unlockedMax = levelId + 1;
+    }
+    this._saveProgress();
+    this._buildLevelCards();
+
     const isFinale = Boolean(this.scene?.isFinalLevel);
     this.ui.overlayVictory.classList.toggle("is-finale", isFinale);
 
     const kickerEl = this.ui.overlayVictory.querySelector(".panel-kicker");
     const titleEl = this.ui.overlayVictory.querySelector(".victory-title");
+
+    if (this.ui.victoryStars) {
+      this.ui.victoryStars.textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+    }
 
     if (isFinale) {
       kickerEl.textContent = "MASTER ARTIFICER • ALL CHAMBERS CONQUERED";
