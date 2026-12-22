@@ -826,12 +826,12 @@ class CatoptricEngine {
   }
 
   _intersectParabolicMirror(ox, oy, dx, dy, ref, width, height) {
-    // Mirror arc center is offset forward along ref.angle by (ref.radius - 4)
-    // so the concave reflective dish faces +ref.angle (toward the gold handle).
+    // Mirror arc center is offset forward along ref.angle by ref.radius
+    // so the parabolic dish vertex sits exactly at the pivot (mx, my).
     const mx = ref.x * width;
     const my = ref.y * height;
     const R = ref.radius;
-    const arcCenterOffset = R - 4;
+    const arcCenterOffset = R;
     const cx = mx + Math.cos(ref.angle) * arcCenterOffset;
     const cy = my + Math.sin(ref.angle) * arcCenterOffset;
 
@@ -868,6 +868,54 @@ class CatoptricEngine {
     }
     return null;
   }
+}
+
+function drawGearShape(ctx, cx, cy, radius, teeth, angle, fillColor, strokeColor, hubColor, alpha = 1) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(angle);
+  ctx.globalAlpha = alpha;
+
+  const innerR = radius * 0.81;
+  const outerR = radius * 0.98;
+
+  ctx.fillStyle = fillColor;
+  ctx.strokeStyle = strokeColor;
+  ctx.lineWidth = 1.9;
+
+  ctx.beginPath();
+  for (let i = 0; i < teeth; i++) {
+    const a0 = (i / teeth) * Math.PI * 2;
+    const a1 = ((i + 0.35) / teeth) * Math.PI * 2;
+    const a2 = ((i + 0.52) / teeth) * Math.PI * 2;
+    const a3 = ((i + 0.87) / teeth) * Math.PI * 2;
+    if (i === 0) ctx.moveTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+    ctx.lineTo(Math.cos(a1) * outerR, Math.sin(a1) * outerR);
+    ctx.lineTo(Math.cos(a2) * outerR, Math.sin(a2) * outerR);
+    ctx.lineTo(Math.cos(a3) * innerR, Math.sin(a3) * innerR);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * 0.53, 0, Math.PI * 2);
+  ctx.stroke();
+
+  for (let s = 0; s < 4; s++) {
+    const sa = (s * Math.PI) / 2;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(sa) * radius * 0.14, Math.sin(sa) * radius * 0.14);
+    ctx.lineTo(Math.cos(sa) * radius * 0.53, Math.sin(sa) * radius * 0.53);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = hubColor;
+  ctx.beginPath();
+  ctx.arc(0, 0, Math.max(3.5, radius * 0.14), 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
 }
 
 /* --------------------------------------------------------------------------
@@ -1354,59 +1402,19 @@ class FoundryRenderer {
   }
 
   drawMachinery(gears, timeSec, width, height) {
-    const ctx = this.ctx;
     for (const g of gears) {
-      const cx = g.x * width;
-      const cy = g.y * height;
-      const r = g.r;
-      const teeth = g.teeth || 10;
-      const angle = timeSec * (g.speed || 0.4);
-
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.rotate(angle);
-
-      const innerR = r * 0.8;
-      const outerR = r * 0.98;
-
-      ctx.fillStyle = "#2e221b";
-      ctx.strokeStyle = THEME.brassMid;
-      ctx.lineWidth = 1.8;
-
-      ctx.beginPath();
-      for (let i = 0; i < teeth; i++) {
-        const a0 = (i / teeth) * Math.PI * 2;
-        const a1 = ((i + 0.35) / teeth) * Math.PI * 2;
-        const a2 = ((i + 0.52) / teeth) * Math.PI * 2;
-        const a3 = ((i + 0.87) / teeth) * Math.PI * 2;
-        if (i === 0) ctx.moveTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
-        ctx.lineTo(Math.cos(a1) * outerR, Math.sin(a1) * outerR);
-        ctx.lineTo(Math.cos(a2) * outerR, Math.sin(a2) * outerR);
-        ctx.lineTo(Math.cos(a3) * innerR, Math.sin(a3) * innerR);
-      }
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      // Inner gear ring & spokes
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 0.52, 0, Math.PI * 2);
-      ctx.stroke();
-
-      for (let s = 0; s < 4; s++) {
-        const sa = (s * Math.PI) / 2;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(Math.cos(sa) * r * 0.52, Math.sin(sa) * r * 0.52);
-        ctx.stroke();
-      }
-
-      ctx.fillStyle = THEME.brassBright;
-      ctx.beginPath();
-      ctx.arc(0, 0, 4, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.restore();
+      drawGearShape(
+        this.ctx,
+        g.x * width,
+        g.y * height,
+        g.r,
+        g.teeth || 10,
+        timeSec * (g.speed || 0.4),
+        "#2e221b",
+        THEME.brassMid,
+        THEME.brassBright,
+        1
+      );
     }
   }
 
@@ -2075,8 +2083,8 @@ class FoundryRenderer {
 
       ctx.rotate(ref.angle);
 
-      // Concave parabolic dish facing +x (toward the gold handle)
-      const arcCenter = ref.radius - 4;
+      // Concave parabolic dish facing +x (toward the gold handle), vertex at pivot
+      const arcCenter = ref.radius;
       ctx.strokeStyle = THEME.brassMid;
       ctx.lineWidth = 7.5;
       ctx.lineCap = "round";
@@ -2095,7 +2103,7 @@ class FoundryRenderer {
       ctx.strokeStyle = isSelected ? THEME.sunGold : "rgba(240, 194, 108, 0.5)";
       ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.moveTo(4, 0);
+      ctx.moveTo(0, 0);
       ctx.lineTo(ref.radius + (isSelected ? 18 : 12), 0);
       ctx.stroke();
 
@@ -2248,55 +2256,7 @@ class MenuBackdropRenderer {
   }
 
   _drawGear(cx, cy, radius, teeth, angle, fillColor, strokeColor) {
-    const ctx = this.ctx;
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.rotate(angle);
-    ctx.globalAlpha = 0.55;
-
-    const innerR = radius * 0.82;
-    const toothDepth = radius * 0.16;
-
-    ctx.fillStyle = fillColor;
-    ctx.strokeStyle = strokeColor;
-    ctx.lineWidth = 2;
-
-    ctx.beginPath();
-    for (let i = 0; i < teeth; i++) {
-      const a0 = (i / teeth) * Math.PI * 2;
-      const a1 = ((i + 0.35) / teeth) * Math.PI * 2;
-      const a2 = ((i + 0.5) / teeth) * Math.PI * 2;
-      const a3 = ((i + 0.85) / teeth) * Math.PI * 2;
-
-      const rOut = innerR + toothDepth;
-      if (i === 0) ctx.moveTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
-      ctx.lineTo(Math.cos(a1) * rOut, Math.sin(a1) * rOut);
-      ctx.lineTo(Math.cos(a2) * rOut, Math.sin(a2) * rOut);
-      ctx.lineTo(Math.cos(a3) * innerR, Math.sin(a3) * innerR);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    // Inner spokes ring
-    ctx.beginPath();
-    ctx.arc(0, 0, radius * 0.54, 0, Math.PI * 2);
-    ctx.stroke();
-
-    for (let s = 0; s < 4; s++) {
-      const sa = (s * Math.PI) / 2;
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(sa) * radius * 0.18, Math.sin(sa) * radius * 0.18);
-      ctx.lineTo(Math.cos(sa) * radius * 0.54, Math.sin(sa) * radius * 0.54);
-      ctx.stroke();
-    }
-
-    ctx.fillStyle = strokeColor;
-    ctx.beginPath();
-    ctx.arc(0, 0, radius * 0.14, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
+    drawGearShape(this.ctx, cx, cy, radius, teeth, angle, fillColor, strokeColor, strokeColor, 0.55);
   }
 
   _drawPiston(x, baseY, timeSec, dir) {
