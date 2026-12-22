@@ -49,11 +49,36 @@ const LEVELS = [
     subtitle: "Single parabolic mirror alignment",
     difficulty: "Apprentice",
     lavaChannels: [
-      { x1: 0.08, y1: 0.86, x2: 0.92, y2: 0.86, width: 22 },
+      { x1: 0.08, y1: 0.86, x2: 0.92, y2: 0.86, width: 24 },
+    ],
+    slagAreas: [
+      { x: 0.22, y: 0.80, rx: 0.07, ry: 0.04, rot: -0.2 },
+      { x: 0.76, y: 0.82, rx: 0.08, ry: 0.045, rot: 0.15 },
+    ],
+    platforms: [
+      { x: 0.06, y: 0.36, w: 0.15, h: 0.28 },
+      { x: 0.41, y: 0.43, w: 0.18, h: 0.22 },
+      { x: 0.75, y: 0.14, w: 0.16, h: 0.22 },
+    ],
+    pipes: [
+      { points: [[0.03, 0.12], [0.28, 0.12], [0.28, 0.22]], radius: 8, valves: [{ x: 0.18, y: 0.12 }] },
+      { points: [[0.97, 0.62], [0.84, 0.62], [0.84, 0.82]], radius: 7, valves: [{ x: 0.84, y: 0.70 }] },
+    ],
+    furnaces: [
+      { x: 0.16, y: 0.14, scale: 0.95 },
+      { x: 0.88, y: 0.74, scale: 0.85 },
+    ],
+    machinery: [
+      { x: 0.26, y: 0.18, r: 28, teeth: 10, speed: 0.45 },
+      { x: 0.31, y: 0.23, r: 19, teeth: 8, speed: -0.68 },
+    ],
+    braziers: [
+      { x: 0.09, y: 0.72 },
+      { x: 0.91, y: 0.16 },
     ],
     emitter: { x: 0.12, y: 0.50, angle: 0 },
-    receivers: [{ id: "R1", x: 0.82, y: 0.24, radius: 24 }],
-    obstacles: [{ x: 0.48, y: 0.24, w: 0.06, h: 0.18 }],
+    receivers: [{ id: "R1", x: 0.82, y: 0.24, radius: 26 }],
+    obstacles: [{ x: 0.48, y: 0.22, w: 0.06, h: 0.18 }],
     reflectors: [
       { id: "M1", x: 0.50, y: 0.54, angle: -Math.PI / 4, radius: 34, movable: true },
     ],
@@ -65,10 +90,34 @@ const LEVELS = [
     subtitle: "Dual-mirror relay over molten trench",
     difficulty: "Apprentice",
     lavaChannels: [
-      { x1: 0.50, y1: 0.10, x2: 0.50, y2: 0.90, width: 24 },
+      { x1: 0.50, y1: 0.08, x2: 0.50, y2: 0.92, width: 26 },
+    ],
+    slagAreas: [
+      { x: 0.44, y: 0.22, rx: 0.05, ry: 0.06, rot: 0.3 },
+      { x: 0.56, y: 0.76, rx: 0.055, ry: 0.065, rot: -0.25 },
+    ],
+    platforms: [
+      { x: 0.06, y: 0.16, w: 0.34, h: 0.24 },
+      { x: 0.62, y: 0.58, w: 0.30, h: 0.26 },
+    ],
+    pipes: [
+      { points: [[0.03, 0.78], [0.22, 0.78], [0.22, 0.92]], radius: 8, valves: [{ x: 0.14, y: 0.78 }] },
+      { points: [[0.62, 0.08], [0.85, 0.08], [0.85, 0.28]], radius: 8, valves: [{ x: 0.74, y: 0.08 }] },
+    ],
+    furnaces: [
+      { x: 0.14, y: 0.84, scale: 0.95 },
+      { x: 0.86, y: 0.16, scale: 0.95 },
+    ],
+    machinery: [
+      { x: 0.20, y: 0.80, r: 26, teeth: 10, speed: 0.5 },
+      { x: 0.80, y: 0.20, r: 26, teeth: 10, speed: -0.5 },
+    ],
+    braziers: [
+      { x: 0.39, y: 0.16 },
+      { x: 0.61, y: 0.84 },
     ],
     emitter: { x: 0.12, y: 0.26, angle: 0.15 },
-    receivers: [{ id: "R1", x: 0.86, y: 0.72, radius: 24 }],
+    receivers: [{ id: "R1", x: 0.86, y: 0.72, radius: 26 }],
     obstacles: [{ x: 0.30, y: 0.56, w: 0.08, h: 0.14 }],
     reflectors: [
       { id: "M1", x: 0.32, y: 0.28, angle: Math.PI / 3, radius: 34, movable: true },
@@ -82,13 +131,38 @@ const LEVELS = [
     subtitle: "Navigate around cast-iron baffles",
     difficulty: "Journeyman",
     lavaChannels: [
-      { x1: 0.10, y1: 0.18, x2: 0.90, y2: 0.18, width: 18 },
-      { x1: 0.10, y1: 0.82, x2: 0.90, y2: 0.82, width: 18 },
+      { x1: 0.08, y1: 0.18, x2: 0.92, y2: 0.18, width: 20 },
+      { x1: 0.08, y1: 0.82, x2: 0.92, y2: 0.82, width: 20 },
+    ],
+    slagAreas: [
+      { x: 0.28, y: 0.22, rx: 0.06, ry: 0.04, rot: 0.1 },
+      { x: 0.70, y: 0.78, rx: 0.07, ry: 0.04, rot: -0.15 },
+    ],
+    platforms: [
+      { x: 0.08, y: 0.38, w: 0.14, h: 0.24 },
+      { x: 0.24, y: 0.26, w: 0.14, h: 0.20 },
+      { x: 0.56, y: 0.26, w: 0.36, h: 0.48 },
+    ],
+    pipes: [
+      { points: [[0.04, 0.07], [0.96, 0.07]], radius: 7, valves: [{ x: 0.50, y: 0.07 }] },
+      { points: [[0.04, 0.93], [0.96, 0.93]], radius: 7, valves: [{ x: 0.50, y: 0.93 }] },
+    ],
+    furnaces: [
+      { x: 0.14, y: 0.12, scale: 0.82 },
+      { x: 0.86, y: 0.12, scale: 0.82 },
+    ],
+    machinery: [
+      { x: 0.48, y: 0.28, r: 22, teeth: 10, speed: 0.6 },
+      { x: 0.48, y: 0.72, r: 22, teeth: 10, speed: -0.6 },
+    ],
+    braziers: [
+      { x: 0.14, y: 0.74 },
+      { x: 0.91, y: 0.50 },
     ],
     emitter: { x: 0.14, y: 0.50, angle: -0.35 },
     receivers: [
-      { id: "R1", x: 0.86, y: 0.36, radius: 22 },
-      { id: "R2", x: 0.86, y: 0.66, radius: 22 },
+      { id: "R1", x: 0.86, y: 0.36, radius: 24 },
+      { id: "R2", x: 0.86, y: 0.66, radius: 24 },
     ],
     obstacles: [
       { x: 0.45, y: 0.36, w: 0.06, h: 0.28 },
@@ -106,10 +180,36 @@ const LEVELS = [
     subtitle: "Cross-chamber solar convergence",
     difficulty: "Artificer",
     lavaChannels: [
-      { x1: 0.25, y1: 0.12, x2: 0.75, y2: 0.88, width: 20 },
+      { x1: 0.24, y1: 0.12, x2: 0.76, y2: 0.88, width: 22 },
+    ],
+    slagAreas: [
+      { x: 0.18, y: 0.18, rx: 0.065, ry: 0.05, rot: 0.4 },
+      { x: 0.82, y: 0.80, rx: 0.065, ry: 0.05, rot: -0.3 },
+    ],
+    platforms: [
+      { x: 0.17, y: 0.30, w: 0.14, h: 0.50 },
+      { x: 0.69, y: 0.30, w: 0.14, h: 0.22 },
+      { x: 0.42, y: 0.06, w: 0.16, h: 0.16 },
+      { x: 0.42, y: 0.76, w: 0.16, h: 0.18 },
+    ],
+    pipes: [
+      { points: [[0.05, 0.20], [0.05, 0.80], [0.16, 0.80]], radius: 8, valves: [{ x: 0.05, y: 0.50 }] },
+      { points: [[0.95, 0.20], [0.95, 0.80], [0.84, 0.80]], radius: 8, valves: [{ x: 0.95, y: 0.50 }] },
+    ],
+    furnaces: [
+      { x: 0.12, y: 0.14, scale: 0.9 },
+      { x: 0.88, y: 0.14, scale: 0.9 },
+    ],
+    machinery: [
+      { x: 0.50, y: 0.50, r: 34, teeth: 14, speed: 0.35 },
+      { x: 0.10, y: 0.86, r: 24, teeth: 10, speed: -0.55 },
+    ],
+    braziers: [
+      { x: 0.36, y: 0.14 },
+      { x: 0.64, y: 0.86 },
     ],
     emitter: { x: 0.50, y: 0.14, angle: Math.PI / 2 },
-    receivers: [{ id: "R1", x: 0.50, y: 0.84, radius: 24 }],
+    receivers: [{ id: "R1", x: 0.50, y: 0.84, radius: 26 }],
     obstacles: [
       { x: 0.44, y: 0.44, w: 0.12, h: 0.12 },
     ],
@@ -126,14 +226,39 @@ const LEVELS = [
     subtitle: "Masterwork four-mirror foundry array",
     difficulty: "Grandmaster",
     lavaChannels: [
-      { x1: 0.12, y1: 0.14, x2: 0.88, y2: 0.14, width: 18 },
-      { x1: 0.12, y1: 0.86, x2: 0.88, y2: 0.86, width: 18 },
-      { x1: 0.50, y1: 0.14, x2: 0.50, y2: 0.86, width: 16 },
+      { x1: 0.10, y1: 0.14, x2: 0.90, y2: 0.14, width: 20 },
+      { x1: 0.10, y1: 0.86, x2: 0.90, y2: 0.86, width: 20 },
+      { x1: 0.50, y1: 0.14, x2: 0.50, y2: 0.86, width: 18 },
+    ],
+    slagAreas: [
+      { x: 0.42, y: 0.26, rx: 0.05, ry: 0.04, rot: 0.2 },
+      { x: 0.58, y: 0.74, rx: 0.05, ry: 0.04, rot: -0.2 },
+    ],
+    platforms: [
+      { x: 0.15, y: 0.24, w: 0.14, h: 0.52 },
+      { x: 0.70, y: 0.22, w: 0.22, h: 0.56 },
+    ],
+    pipes: [
+      { points: [[0.04, 0.22], [0.04, 0.78]], radius: 9, valves: [{ x: 0.04, y: 0.36 }, { x: 0.04, y: 0.64 }] },
+      { points: [[0.96, 0.22], [0.96, 0.78]], radius: 9, valves: [{ x: 0.96, y: 0.50 }] },
+    ],
+    furnaces: [
+      { x: 0.50, y: 0.10, scale: 0.88 },
+      { x: 0.50, y: 0.90, scale: 0.88 },
+    ],
+    machinery: [
+      { x: 0.36, y: 0.26, r: 24, teeth: 10, speed: 0.5 },
+      { x: 0.64, y: 0.74, r: 24, teeth: 10, speed: -0.5 },
+    ],
+    braziers: [
+      { x: 0.09, y: 0.36 },
+      { x: 0.09, y: 0.64 },
+      { x: 0.92, y: 0.50 },
     ],
     emitter: { x: 0.12, y: 0.50, angle: 0 },
     receivers: [
-      { id: "R1", x: 0.88, y: 0.30, radius: 22 },
-      { id: "R2", x: 0.88, y: 0.70, radius: 22 },
+      { id: "R1", x: 0.88, y: 0.30, radius: 24 },
+      { id: "R2", x: 0.88, y: 0.70, radius: 24 },
     ],
     obstacles: [
       { x: 0.33, y: 0.42, w: 0.05, h: 0.16 },
@@ -303,19 +428,33 @@ class FoundryRenderer {
     this.ctx = ctx;
   }
 
-  renderFrame(scene, timeSec, width, height, particles) {
+  renderFrame(scene, timeSec, width, height, particles, settings = { machinery: true, glow: true }) {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, width, height);
 
-    this.drawFoundryFloor(width, height);
+    // Layer 1: Cast-iron foundry floor & ambient lighting
+    this.drawFoundryFloor(width, height, settings.glow);
 
     if (scene) {
-      this.drawLavaChannels(scene.lavaChannels, timeSec, width, height);
-      this.drawObstacles(scene.obstacles, width, height);
-      this.drawSunEmitter(scene.emitter, timeSec, width, height);
-      this.drawReceivers(scene.receivers, timeSec, width, height);
+      // Layer 2: Sub-floor cooling slag & molten lava trenches
+      this.drawSlagAreas(scene.slagAreas || [], timeSec, width, height);
+      this.drawLavaChannels(scene.lavaChannels || [], timeSec, width, height, settings.glow);
+
+      // Layer 3: Industrial pipes & elevated metallic platforms
+      this.drawPipes(scene.pipes || [], width, height);
+      this.drawPlatforms(scene.platforms || [], width, height);
+
+      // Layer 4: Brass machinery & giant furnace structures
+      this.drawMachinery(scene.machinery || [], settings.machinery ? timeSec : 0, width, height);
+      this.drawFurnaces(scene.furnaces || [], timeSec, width, height, settings.glow);
+      this.drawBraziers(scene.braziers || [], timeSec, width, height, settings.glow);
+
+      // Layer 5: Foundry baffles, solar receivers, sun emitter & parabolic stations
+      this.drawObstacles(scene.obstacles || [], width, height);
+      this.drawSunEmitter(scene.emitter, timeSec, width, height, settings.glow);
+      this.drawReceivers(scene.receivers || [], timeSec, width, height, settings.glow);
       this.drawReflectors(
-        scene.reflectors,
+        scene.reflectors || [],
         scene.selectedReflectorId,
         scene.hoveredReflectorId,
         width,
@@ -323,14 +462,30 @@ class FoundryRenderer {
       );
     }
 
+    // Layer 6: Floating sparks & atmospheric vignette
     particles.render(ctx);
     this.drawVignette(width, height);
   }
 
-  drawFoundryFloor(width, height) {
+  drawFoundryFloor(width, height, glowEnabled) {
     const ctx = this.ctx;
     ctx.fillStyle = THEME.bgFloor;
     ctx.fillRect(0, 0, width, height);
+
+    if (glowEnabled) {
+      const wash = ctx.createRadialGradient(
+        width * 0.5,
+        height * 0.5,
+        Math.min(width, height) * 0.1,
+        width * 0.5,
+        height * 0.5,
+        Math.max(width, height) * 0.72
+      );
+      wash.addColorStop(0, "rgba(48, 32, 24, 0.35)");
+      wash.addColorStop(1, "rgba(10, 7, 8, 0)");
+      ctx.fillStyle = wash;
+      ctx.fillRect(0, 0, width, height);
+    }
 
     const tileSize = 56;
     ctx.strokeStyle = THEME.tileStroke;
@@ -347,16 +502,61 @@ class FoundryRenderer {
     }
     ctx.stroke();
 
-    // Subtle cast-iron corner rivets
+    // Cast-iron corner rivets
     ctx.fillStyle = THEME.rivet;
     for (let x = tileSize; x < width; x += tileSize * 2) {
       for (let y = tileSize; y < height; y += tileSize * 2) {
-        ctx.fillRect(x - 1.5, y - 1.5, 3, 3);
+        ctx.beginPath();
+        ctx.arc(x, y, 1.8, 0, Math.PI * 2);
+        ctx.fill();
       }
     }
   }
 
-  drawLavaChannels(channels, timeSec, width, height) {
+  drawSlagAreas(slagAreas, timeSec, width, height) {
+    const ctx = this.ctx;
+    const crackPulse = 0.55 + Math.sin(timeSec * 1.9) * 0.25;
+
+    for (const slag of slagAreas) {
+      const cx = slag.x * width;
+      const cy = slag.y * height;
+      const rx = slag.rx * width;
+      const ry = slag.ry * height;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(slag.rot || 0);
+
+      // Cooled basalt crust mound
+      const crustGrad = ctx.createRadialGradient(0, 0, rx * 0.15, 0, 0, Math.max(rx, ry));
+      crustGrad.addColorStop(0, "#2f2728");
+      crustGrad.addColorStop(0.7, "#1a1516");
+      crustGrad.addColorStop(1, "#0e0b0c");
+
+      ctx.fillStyle = crustGrad;
+      ctx.strokeStyle = "#463735";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Glowing cooling magma fissures
+      ctx.strokeStyle = `rgba(255, 102, 20, ${crackPulse})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-rx * 0.55, -ry * 0.15);
+      ctx.lineTo(-rx * 0.1, ry * 0.12);
+      ctx.lineTo(rx * 0.45, -ry * 0.2);
+      ctx.moveTo(-rx * 0.1, ry * 0.12);
+      ctx.lineTo(rx * 0.12, ry * 0.52);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+  }
+
+  drawLavaChannels(channels, timeSec, width, height, glowEnabled) {
     const ctx = this.ctx;
     const pulse = 0.82 + Math.sin(timeSec * 2.4) * 0.18;
 
@@ -369,15 +569,25 @@ class FoundryRenderer {
       ctx.save();
       ctx.lineCap = "round";
 
-      // Outer molten glow
-      ctx.strokeStyle = `rgba(255, 72, 0, ${0.22 * pulse})`;
-      ctx.lineWidth = ch.width + 22;
+      // Outer molten heat bloom
+      if (glowEnabled) {
+        ctx.strokeStyle = `rgba(255, 72, 0, ${0.24 * pulse})`;
+        ctx.lineWidth = ch.width + 28;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+
+      // Stone/iron channel rim
+      ctx.strokeStyle = "#2b1d19";
+      ctx.lineWidth = ch.width + 8;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(x2, y2);
       ctx.stroke();
 
-      // Recessed iron trench
+      // Recessed lava bed
       ctx.strokeStyle = THEME.lavaDeep;
       ctx.lineWidth = ch.width;
       ctx.beginPath();
@@ -387,23 +597,340 @@ class FoundryRenderer {
 
       // Molten core stream
       ctx.strokeStyle = THEME.lavaMid;
-      ctx.lineWidth = ch.width * 0.58;
+      ctx.lineWidth = ch.width * 0.62;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(x2, y2);
       ctx.stroke();
 
-      // Bright incandescent filament
+      // Animated incandescent current
       ctx.strokeStyle = THEME.lavaBright;
-      ctx.globalAlpha = 0.65 * pulse;
-      ctx.lineWidth = ch.width * 0.22;
+      ctx.globalAlpha = 0.72 * pulse;
+      ctx.lineWidth = ch.width * 0.24;
+      ctx.setLineDash([18, 12]);
+      ctx.lineDashOffset = -timeSec * 28;
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(x2, y2);
       ctx.stroke();
+      ctx.setLineDash([]);
 
       ctx.restore();
     }
+  }
+
+  drawPlatforms(platforms, width, height) {
+    const ctx = this.ctx;
+    for (const plat of platforms) {
+      const x = plat.x * width;
+      const y = plat.y * height;
+      const w = plat.w * width;
+      const h = plat.h * height;
+
+      ctx.save();
+
+      // Drop shadow for elevation depth
+      ctx.fillStyle = "rgba(0, 0, 0, 0.52)";
+      ctx.fillRect(x + 6, y + 7, w, h);
+
+      // Steel deck base
+      const deckGrad = ctx.createLinearGradient(x, y, x, y + h);
+      deckGrad.addColorStop(0, "#272122");
+      deckGrad.addColorStop(1, "#191415");
+      ctx.fillStyle = deckGrad;
+      ctx.fillRect(x, y, w, h);
+
+      // Grated catwalk bars
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x + 4, y + 4, Math.max(0, w - 8), Math.max(0, h - 8));
+      ctx.clip();
+      ctx.strokeStyle = "rgba(255, 220, 165, 0.055)";
+      ctx.lineWidth = 1;
+      for (let gx = x - h; gx < x + w + h; gx += 12) {
+        ctx.beginPath();
+        ctx.moveTo(gx, y);
+        ctx.lineTo(gx + h, y + h);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Brushed brass trim border
+      ctx.strokeStyle = "#7a5827";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, y, w, h);
+
+      // Corner bolts
+      ctx.fillStyle = THEME.brassMid;
+      const b = 5;
+      ctx.fillRect(x + b, y + b, 3, 3);
+      ctx.fillRect(x + w - b - 3, y + b, 3, 3);
+      ctx.fillRect(x + b, y + h - b - 3, 3, 3);
+      ctx.fillRect(x + w - b - 3, y + h - b - 3, 3, 3);
+
+      ctx.restore();
+    }
+  }
+
+  drawPipes(pipes, width, height) {
+    const ctx = this.ctx;
+    for (const pipe of pipes) {
+      if (!pipe.points || pipe.points.length < 2) continue;
+      const r = pipe.radius || 7;
+
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      // Pipe shadow
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.55)";
+      ctx.lineWidth = r * 2 + 4;
+      this._tracePolyline(ctx, pipe.points, width, height, 3, 4);
+      ctx.stroke();
+
+      // Dark iron outer casing
+      ctx.strokeStyle = "#3b2c26";
+      ctx.lineWidth = r * 2;
+      this._tracePolyline(ctx, pipe.points, width, height, 0, 0);
+      ctx.stroke();
+
+      // Copper/brass highlight core
+      ctx.strokeStyle = "#7d5432";
+      ctx.lineWidth = r * 1.1;
+      this._tracePolyline(ctx, pipe.points, width, height, -1, -1);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(240, 194, 108, 0.35)";
+      ctx.lineWidth = r * 0.35;
+      this._tracePolyline(ctx, pipe.points, width, height, -2, -2);
+      ctx.stroke();
+
+      // Flanged joints at vertices
+      ctx.fillStyle = THEME.brassMid;
+      ctx.strokeStyle = "#241914";
+      ctx.lineWidth = 1.5;
+      for (const pt of pipe.points) {
+        ctx.beginPath();
+        ctx.arc(pt[0] * width, pt[1] * height, r + 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Brass pressure valve wheels
+      for (const v of pipe.valves || []) {
+        const vx = v.x * width;
+        const vy = v.y * height;
+        ctx.strokeStyle = THEME.brassBright;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(vx, vy, r + 5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(vx - r - 4, vy);
+        ctx.lineTo(vx + r + 4, vy);
+        ctx.moveTo(vx, vy - r - 4);
+        ctx.lineTo(vx, vy + r + 4);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+  }
+
+  _tracePolyline(ctx, points, width, height, ox, oy) {
+    ctx.beginPath();
+    ctx.moveTo(points[0][0] * width + ox, points[0][1] * height + oy);
+    for (let i = 1; i < points.length; i++) {
+      ctx.lineTo(points[i][0] * width + ox, points[i][1] * height + oy);
+    }
+  }
+
+  drawMachinery(gears, timeSec, width, height) {
+    const ctx = this.ctx;
+    for (const g of gears) {
+      const cx = g.x * width;
+      const cy = g.y * height;
+      const r = g.r;
+      const teeth = g.teeth || 10;
+      const angle = timeSec * (g.speed || 0.4);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle);
+
+      const innerR = r * 0.8;
+      const outerR = r * 0.98;
+
+      ctx.fillStyle = "#2e221b";
+      ctx.strokeStyle = THEME.brassMid;
+      ctx.lineWidth = 1.8;
+
+      ctx.beginPath();
+      for (let i = 0; i < teeth; i++) {
+        const a0 = (i / teeth) * Math.PI * 2;
+        const a1 = ((i + 0.35) / teeth) * Math.PI * 2;
+        const a2 = ((i + 0.52) / teeth) * Math.PI * 2;
+        const a3 = ((i + 0.87) / teeth) * Math.PI * 2;
+        if (i === 0) ctx.moveTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+        ctx.lineTo(Math.cos(a1) * outerR, Math.sin(a1) * outerR);
+        ctx.lineTo(Math.cos(a2) * outerR, Math.sin(a2) * outerR);
+        ctx.lineTo(Math.cos(a3) * innerR, Math.sin(a3) * innerR);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Inner gear ring & spokes
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.52, 0, Math.PI * 2);
+      ctx.stroke();
+
+      for (let s = 0; s < 4; s++) {
+        const sa = (s * Math.PI) / 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(sa) * r * 0.52, Math.sin(sa) * r * 0.52);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = THEME.brassBright;
+      ctx.beginPath();
+      ctx.arc(0, 0, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+  }
+
+  drawFurnaces(furnaces, timeSec, width, height, glowEnabled) {
+    const ctx = this.ctx;
+    for (const f of furnaces) {
+      const cx = f.x * width;
+      const cy = f.y * height;
+      const s = f.scale || 1;
+      const w = 68 * s;
+      const h = 58 * s;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      // Warm furnace radial bloom
+      if (glowEnabled) {
+        const bloom = ctx.createRadialGradient(0, 8 * s, 4, 0, 8 * s, 72 * s);
+        bloom.addColorStop(0, "rgba(255, 115, 20, 0.32)");
+        bloom.addColorStop(1, "rgba(255, 60, 0, 0)");
+        ctx.fillStyle = bloom;
+        ctx.beginPath();
+        ctx.arc(0, 8 * s, 72 * s, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Chimney stack
+      ctx.fillStyle = "#1c1616";
+      ctx.strokeStyle = "#4d3c36";
+      ctx.lineWidth = 2;
+      ctx.fillRect(-14 * s, -h * 0.72, 28 * s, 22 * s);
+      ctx.strokeRect(-14 * s, -h * 0.72, 28 * s, 22 * s);
+
+      // Arched blast-furnace body
+      const bodyGrad = ctx.createLinearGradient(-w / 2, 0, w / 2, 0);
+      bodyGrad.addColorStop(0, "#211918");
+      bodyGrad.addColorStop(0.5, "#362825");
+      bodyGrad.addColorStop(1, "#1c1514");
+
+      ctx.fillStyle = bodyGrad;
+      ctx.strokeStyle = THEME.brassMid;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-w / 2, h * 0.42);
+      ctx.lineTo(-w / 2, -h * 0.12);
+      ctx.arc(0, -h * 0.12, w / 2, Math.PI, 0);
+      ctx.lineTo(w / 2, h * 0.42);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Glowing arched furnace mouth + animated flames
+      ctx.fillStyle = "#ff4500";
+      ctx.beginPath();
+      ctx.arc(0, h * 0.22, 16 * s, Math.PI, 0);
+      ctx.lineTo(16 * s, h * 0.40);
+      ctx.lineTo(-16 * s, h * 0.40);
+      ctx.closePath();
+      ctx.fill();
+
+      this._drawFlameCluster(0, h * 0.38, 12 * s, timeSec + cx * 0.01);
+
+      // Iron grate bars across furnace mouth
+      ctx.strokeStyle = "#171110";
+      ctx.lineWidth = 2.2;
+      for (let bx = -10 * s; bx <= 10 * s; bx += 6.5 * s) {
+        ctx.beginPath();
+        ctx.moveTo(bx, h * 0.12);
+        ctx.lineTo(bx, h * 0.41);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+  }
+
+  drawBraziers(braziers, timeSec, width, height, glowEnabled) {
+    const ctx = this.ctx;
+    for (const b of braziers) {
+      const cx = b.x * width;
+      const cy = b.y * height;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      if (glowEnabled) {
+        const glow = ctx.createRadialGradient(0, -4, 2, 0, -4, 34);
+        glow.addColorStop(0, "rgba(255, 145, 30, 0.35)");
+        glow.addColorStop(1, "rgba(255, 72, 0, 0)");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(0, -4, 34, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Cast-iron brazier bowl
+      ctx.fillStyle = "#221a19";
+      ctx.strokeStyle = THEME.brassMid;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      this._drawFlameCluster(0, 2, 10, timeSec + cx * 0.02);
+
+      ctx.restore();
+    }
+  }
+
+  _drawFlameCluster(x, baseY, size, phase) {
+    const ctx = this.ctx;
+    const flicker1 = Math.sin(phase * 7.5) * size * 0.2;
+    const flicker2 = Math.cos(phase * 9.2) * size * 0.18;
+
+    // Outer orange tongue
+    ctx.fillStyle = "#ff6a00";
+    ctx.beginPath();
+    ctx.moveTo(x - size * 0.65, baseY);
+    ctx.quadraticCurveTo(x - size * 0.25, baseY - size * 1.15, x + flicker1, baseY - size * 1.45);
+    ctx.quadraticCurveTo(x + size * 0.35, baseY - size * 1.0, x + size * 0.65, baseY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Inner golden core
+    ctx.fillStyle = "#ffd86b";
+    ctx.beginPath();
+    ctx.moveTo(x - size * 0.35, baseY);
+    ctx.quadraticCurveTo(x, baseY - size * 0.75, x + flicker2, baseY - size * 0.95);
+    ctx.quadraticCurveTo(x + size * 0.2, baseY - size * 0.6, x + size * 0.35, baseY);
+    ctx.closePath();
+    ctx.fill();
   }
 
   drawObstacles(obstacles, width, height) {
@@ -415,20 +942,39 @@ class FoundryRenderer {
       const h = obs.h * height;
 
       ctx.save();
-      ctx.fillStyle = THEME.obsidian;
-      ctx.strokeStyle = THEME.obsidianEdge;
+
+      // Drop shadow
+      ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
+      ctx.fillRect(x + 5, y + 6, w, h);
+
+      // Beveled obsidian-iron pylon
+      const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+      grad.addColorStop(0, "#2b2324");
+      grad.addColorStop(0.5, "#1d1718");
+      grad.addColorStop(1, "#120e0f");
+
+      ctx.fillStyle = grad;
+      ctx.strokeStyle = "#5c4a44";
       ctx.lineWidth = 2;
       ctx.fillRect(x, y, w, h);
       ctx.strokeRect(x, y, w, h);
 
-      // Inner bevel
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.05)";
-      ctx.strokeRect(x + 4, y + 4, Math.max(0, w - 8), Math.max(0, h - 8));
+      // Brass corner brackets
+      ctx.strokeStyle = THEME.brassMid;
+      ctx.lineWidth = 2;
+      const c = Math.min(10, w * 0.28, h * 0.28);
+      ctx.beginPath();
+      ctx.moveTo(x, y + c); ctx.lineTo(x, y); ctx.lineTo(x + c, y);
+      ctx.moveTo(x + w - c, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + c);
+      ctx.moveTo(x, y + h - c); ctx.lineTo(x, y + h); ctx.lineTo(x + c, y + h);
+      ctx.moveTo(x + w - c, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y + h - c);
+      ctx.stroke();
+
       ctx.restore();
     }
   }
 
-  drawSunEmitter(emitter, timeSec, width, height) {
+  drawSunEmitter(emitter, timeSec, width, height, glowEnabled) {
     const ctx = this.ctx;
     const x = emitter.x * width;
     const y = emitter.y * height;
@@ -438,34 +984,34 @@ class FoundryRenderer {
     ctx.translate(x, y);
     ctx.rotate(emitter.angle);
 
-    // Golden sunlight aperture cone (visual preview for Phase 01)
+    // Golden sunlight aperture cone
     const coneLen = Math.min(width, height) * 0.34;
     const grad = ctx.createLinearGradient(0, 0, coneLen, 0);
-    grad.addColorStop(0, "rgba(255, 240, 180, 0.38)");
+    grad.addColorStop(0, glowEnabled ? "rgba(255, 240, 180, 0.42)" : "rgba(255, 240, 180, 0.2)");
     grad.addColorStop(1, "rgba(255, 212, 94, 0)");
 
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.moveTo(14, -10);
-    ctx.lineTo(coneLen, -42);
-    ctx.lineTo(coneLen, 42);
+    ctx.lineTo(coneLen, -44);
+    ctx.lineTo(coneLen, 44);
     ctx.lineTo(14, 10);
     ctx.closePath();
     ctx.fill();
 
-    // Brass emitter housing
+    // Brass emitter housing & aperture fins
     ctx.fillStyle = THEME.brassDark;
     ctx.strokeStyle = THEME.brassBright;
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.arc(0, 0, 22, 0, Math.PI * 2);
+    ctx.arc(0, 0, 23, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     // Radiant solar core
     ctx.fillStyle = THEME.sunGold;
     ctx.beginPath();
-    ctx.arc(0, 0, 11 * pulse, 0, Math.PI * 2);
+    ctx.arc(0, 0, 11.5 * pulse, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = THEME.sunCore;
@@ -476,7 +1022,7 @@ class FoundryRenderer {
     ctx.restore();
   }
 
-  drawReceivers(receivers, timeSec, width, height) {
+  drawReceivers(receivers, timeSec, width, height, glowEnabled) {
     const ctx = this.ctx;
     const shimmer = 0.75 + Math.sin(timeSec * 2.8) * 0.25;
 
@@ -488,23 +1034,50 @@ class FoundryRenderer {
       ctx.save();
       ctx.translate(x, y);
 
+      if (glowEnabled) {
+        const aura = ctx.createRadialGradient(0, 0, r * 0.3, 0, 0, r * 1.8);
+        aura.addColorStop(0, `rgba(255, 212, 94, ${0.24 * shimmer})`);
+        aura.addColorStop(1, "rgba(255, 212, 94, 0)");
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Four brass collector fins
+      ctx.fillStyle = "#3a2b18";
+      ctx.strokeStyle = THEME.brassMid;
+      ctx.lineWidth = 1.8;
+      for (let i = 0; i < 4; i++) {
+        ctx.save();
+        ctx.rotate((i * Math.PI) / 2 + Math.PI / 4);
+        ctx.fillRect(-4, -r - 6, 8, 9);
+        ctx.strokeRect(-4, -r - 6, 8, 9);
+        ctx.restore();
+      }
+
       // Outer crucible ring
       ctx.fillStyle = "#1a1412";
-      ctx.strokeStyle = THEME.brassMid;
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = THEME.brassBright;
+      ctx.lineWidth = 2.8;
       ctx.beginPath();
       ctx.arc(0, 0, r, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      // Solar crystal socket
-      ctx.strokeStyle = `rgba(255, 212, 94, ${0.45 * shimmer})`;
+      // Rotating solar rune ring
+      ctx.save();
+      ctx.rotate(timeSec * 0.45);
+      ctx.strokeStyle = `rgba(255, 212, 94, ${0.5 * shimmer})`;
       ctx.lineWidth = 2;
+      ctx.setLineDash([6, 5]);
       ctx.beginPath();
-      ctx.arc(0, 0, r * 0.62, 0, Math.PI * 2);
+      ctx.arc(0, 0, r * 0.66, 0, Math.PI * 2);
       ctx.stroke();
+      ctx.restore();
 
-      ctx.fillStyle = `rgba(255, 190, 72, ${0.25 * shimmer})`;
+      // Crystal core
+      ctx.fillStyle = `rgba(255, 198, 82, ${0.35 * shimmer})`;
       ctx.beginPath();
       ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2);
       ctx.fill();
@@ -525,13 +1098,33 @@ class FoundryRenderer {
       ctx.save();
       ctx.translate(x, y);
 
+      // Station turntable pedestal
+      ctx.fillStyle = "rgba(18, 14, 14, 0.85)";
+      ctx.strokeStyle = "#4d3a24";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, ref.radius + 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Turntable degree ticks
+      ctx.strokeStyle = "rgba(224, 173, 88, 0.3)";
+      ctx.lineWidth = 1;
+      for (let t = 0; t < 12; t++) {
+        const a = (t / 12) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * (ref.radius - 2), Math.sin(a) * (ref.radius - 2));
+        ctx.lineTo(Math.cos(a) * (ref.radius + 4), Math.sin(a) * (ref.radius + 4));
+        ctx.stroke();
+      }
+
       // Selection or hover halo
       if (isSelected || isHovered) {
-        ctx.strokeStyle = isSelected ? THEME.sunGold : "rgba(255, 212, 94, 0.45)";
-        ctx.lineWidth = isSelected ? 2 : 1.5;
+        ctx.strokeStyle = isSelected ? THEME.sunGold : "rgba(255, 212, 94, 0.5)";
+        ctx.lineWidth = isSelected ? 2.2 : 1.5;
         ctx.setLineDash([5, 4]);
         ctx.beginPath();
-        ctx.arc(0, 0, ref.radius + 8, 0, Math.PI * 2);
+        ctx.arc(0, 0, ref.radius + 10, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
       }
@@ -554,17 +1147,17 @@ class FoundryRenderer {
       ctx.stroke();
 
       // Focal normal indicator
-      ctx.strokeStyle = isSelected ? THEME.sunGold : "rgba(240, 194, 108, 0.45)";
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = isSelected ? THEME.sunGold : "rgba(240, 194, 108, 0.5)";
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(ref.radius - 8, 0);
-      ctx.lineTo(ref.radius + 10, 0);
+      ctx.lineTo(ref.radius + 12, 0);
       ctx.stroke();
 
       // Center pivot stud
       ctx.fillStyle = isSelected ? THEME.sunGold : THEME.brassBright;
       ctx.beginPath();
-      ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+      ctx.arc(0, 0, 5, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.restore();
@@ -579,10 +1172,10 @@ class FoundryRenderer {
       Math.min(width, height) * 0.3,
       width * 0.5,
       height * 0.5,
-      Math.max(width, height) * 0.75
+      Math.max(width, height) * 0.78
     );
     grad.addColorStop(0, "rgba(0, 0, 0, 0)");
-    grad.addColorStop(1, "rgba(6, 4, 5, 0.58)");
+    grad.addColorStop(1, "rgba(6, 4, 5, 0.62)");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
   }
@@ -989,12 +1582,22 @@ class GameEngine {
     this.currentLevelIndex = safeIndex;
     const blueprint = LEVELS[safeIndex];
 
-    // Deep clone mutable chamber entities
+    // Deep clone mutable chamber entities & foundry environment props
     this.scene = {
       id: blueprint.id,
       code: blueprint.code,
       name: blueprint.name,
-      lavaChannels: blueprint.lavaChannels.map((c) => ({ ...c })),
+      lavaChannels: (blueprint.lavaChannels || []).map((c) => ({ ...c })),
+      slagAreas: (blueprint.slagAreas || []).map((s) => ({ ...s })),
+      platforms: (blueprint.platforms || []).map((p) => ({ ...p })),
+      pipes: (blueprint.pipes || []).map((p) => ({
+        ...p,
+        points: p.points.map((pt) => [...pt]),
+        valves: (p.valves || []).map((v) => ({ ...v })),
+      })),
+      furnaces: (blueprint.furnaces || []).map((f) => ({ ...f })),
+      machinery: (blueprint.machinery || []).map((m) => ({ ...m })),
+      braziers: (blueprint.braziers || []).map((b) => ({ ...b })),
       emitter: { ...blueprint.emitter },
       receivers: blueprint.receivers.map((r) => ({ ...r })),
       obstacles: blueprint.obstacles.map((o) => ({ ...o })),
@@ -1231,7 +1834,8 @@ class GameEngine {
       this.elapsedTime,
       this.width,
       this.height,
-      this.particles
+      this.particles,
+      this.settings
     );
 
     requestAnimationFrame((ts) => this._loop(ts));
