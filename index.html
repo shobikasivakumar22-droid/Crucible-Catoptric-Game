@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRUCIBLE CATOPTRIC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Foundry HUD Bar -->
+    <header class="hud-bar" id="hud-bar">
+      <div class="hud-brand">
+        <span class="brand-emblem" aria-hidden="true">☀</span>
+        <div class="brand-text">
+          <h1 class="brand-title">CRUCIBLE CATOPTRIC</h1>
+          <span class="brand-subtitle" id="hud-level-label">Foundry Chamber I</span>
+        </div>
+      </div>
+
+      <div class="hud-telemetry">
+        <div class="telemetry-chip">
+          <span class="chip-label">STATE</span>
+          <span class="chip-value" id="hud-state-value">MENU</span>
+        </div>
+        <div class="telemetry-chip">
+          <span class="chip-label">SELECTED</span>
+          <span class="chip-value" id="hud-selected-value">None</span>
+        </div>
+        <div class="telemetry-chip">
+          <span class="chip-label">ANGLE</span>
+          <span class="chip-value" id="hud-angle-value">—</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button class="btn btn-ghost" id="btn-levels" type="button" title="Select Chamber">
+          Chambers
+        </button>
+        <button class="btn btn-ghost" id="btn-reset" type="button" title="Reset Chamber (R)">
+          Reset
+        </button>
+        <button class="btn btn-brass" id="btn-pause" type="button" title="Pause / Resume (Esc)">
+          Pause
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Canvas Stage -->
+    <main class="stage-container" id="stage-container">
+      <canvas id="game-canvas" aria-label="Crucible Catoptric Game Canvas"></canvas>
+
+      <!-- Title / Main Menu Overlay -->
+      <section class="overlay overlay--menu" id="overlay-menu" aria-label="Main Menu">
+        <div class="foundry-panel menu-panel">
+          <div class="panel-corner tl"></div>
+          <div class="panel-corner tr"></div>
+          <div class="panel-corner bl"></div>
+          <div class="panel-corner br"></div>
+
+          <div class="menu-crest" aria-hidden="true">
+            <span class="crest-ring"></span>
+            <span class="crest-sun">☀</span>
+          </div>
+
+          <p class="menu-kicker">SOLAR FORGE &bull; CATOPTRIC ENGINE</p>
+          <h2 class="menu-title">CRUCIBLE CATOPTRIC</h2>
+          <p class="menu-description">
+            Channel golden sunlight across molten foundry chambers. Align parabolic
+            brass reflectors to awaken the ancient solar crucibles.
+          </p>
+
+          <div class="menu-buttons">
+            <button class="btn btn-primary btn-lg" id="btn-start" type="button">
+              Enter Foundry
+            </button>
+            <button class="btn btn-brass btn-lg" id="btn-open-levels" type="button">
+              Select Chamber (5)
+            </button>
+          </div>
+
+          <div class="controls-legend">
+            <div class="legend-item">
+              <kbd>Click / Drag</kbd>
+              <span>Select &amp; Position Reflector</span>
+            </div>
+            <div class="legend-item">
+              <kbd>Q / E</kbd> or <kbd>Wheel</kbd>
+              <span>Rotate Parabolic Mirror</span>
+            </div>
+            <div class="legend-item">
+              <kbd>WASD / Arrows</kbd>
+              <span>Nudge Selected</span>
+            </div>
+            <div class="legend-item">
+              <kbd>R</kbd> / <kbd>Esc</kbd>
+              <span>Reset / Pause</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Select Overlay (Supports 5+ Playable Levels) -->
+      <section class="overlay overlay--levels hidden" id="overlay-levels" aria-label="Chamber Select">
+        <div class="foundry-panel levels-panel">
+          <div class="panel-header">
+            <div>
+              <p class="panel-kicker">CHAMBER REGISTRY</p>
+              <h2 class="panel-title">Select Foundry Chamber</h2>
+            </div>
+            <button class="btn btn-ghost" id="btn-close-levels" type="button">Close</button>
+          </div>
+          <div class="levels-grid" id="levels-grid">
+            <!-- Populated dynamically from LevelRegistry -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section class="overlay overlay--pause hidden" id="overlay-pause" aria-label="Paused">
+        <div class="foundry-panel pause-panel">
+          <p class="panel-kicker">FORGE SUSPENDED</p>
+          <h2 class="panel-title">PAUSED</h2>
+          <p class="pause-subtitle" id="pause-chamber-name">Chamber I</p>
+          <div class="menu-buttons">
+            <button class="btn btn-primary" id="btn-resume" type="button">Resume</button>
+            <button class="btn btn-brass" id="btn-pause-reset" type="button">Reset Chamber</button>
+            <button class="btn btn-ghost" id="btn-to-menu" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Status Strip -->
+    <footer class="status-strip">
+      <span class="status-hint" id="status-hint">
+        Click a parabolic reflector to select. Drag to move, Q/E or Scroll to rotate.
+      </span>
+      <span class="status-phase">PHASE 01 &bull; CORE ENGINE</span>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
