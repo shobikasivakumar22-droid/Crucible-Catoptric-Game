@@ -303,18 +303,36 @@
       </section>
 
       <!-- Level Complete Overlay -->
-      <section class="overlay overlay--victory hidden" id="overlay-victory" aria-label="Chamber Complete">
+      <section class="overlay overlay--victory hidden" id="overlay-victory" aria-label="Level Completed">
         <div class="foundry-panel victory-panel">
           <div class="panel-corner tl"></div><div class="panel-corner tr"></div>
           <div class="panel-corner bl"></div><div class="panel-corner br"></div>
-          <p class="panel-kicker">SOLAR CRUCIBLE AWAKENED</p>
-          <h2 class="panel-title victory-title">CHAMBER COMPLETE</h2>
+          <div class="victory-crest" aria-hidden="true">
+            <span class="victory-ring"></span>
+            <span class="victory-crest-icon" id="victory-crest-icon">☀</span>
+          </div>
+          <p class="panel-kicker" id="victory-kicker">SOLAR CRUCIBLE AWAKENED</p>
+          <h2 class="panel-title victory-title" id="victory-title">LEVEL COMPLETED</h2>
           <p class="victory-subtitle" id="victory-chamber-name">CHAMBER I — THE FIRST SPARK</p>
-          <div class="victory-stars" id="victory-stars" aria-label="Star Rating">★★★</div>
-          <p class="victory-time" id="victory-time">Completion Time: 0.0s</p>
+          <p class="victory-message" id="victory-message"></p>
+          <div class="victory-stars" id="victory-stars" aria-label="Star Rating"></div>
+          <div class="victory-stats">
+            <div class="victory-stat">
+              <span class="stat-label">RECEIVERS</span>
+              <strong class="stat-value" id="victory-stat-receivers">1 / 1</strong>
+            </div>
+            <div class="victory-stat">
+              <span class="stat-label">TIME</span>
+              <strong class="stat-value" id="victory-stat-time">0.0s</strong>
+            </div>
+            <div class="victory-stat">
+              <span class="stat-label">MOVES</span>
+              <strong class="stat-value" id="victory-stat-moves">0</strong>
+            </div>
+          </div>
           <div class="menu-buttons">
-            <button class="btn btn-primary" id="btn-next-level" type="button">Next Chamber</button>
-            <button class="btn btn-brass" id="btn-victory-replay" type="button">Replay Chamber</button>
+            <button class="btn btn-primary" id="btn-next-level" type="button">Next Level</button>
+            <button class="btn btn-brass" id="btn-victory-replay" type="button">Replay</button>
             <button class="btn btn-ghost" id="btn-victory-menu" type="button">Main Menu</button>
           </div>
         </div>
@@ -326,7 +344,7 @@
       <span class="status-hint" id="status-hint">
         Click a parabolic reflector to select. Drag to move, Q/E or Scroll to rotate.
       </span>
-      <span class="status-phase">PHASE 16 &bull; AUDIO &amp; VISUAL EFFECTS</span>
+      <span class="status-phase">PHASE 17 &bull; UNIQUE CELEBRATION SYSTEM</span>
     </footer>
   </div>
 

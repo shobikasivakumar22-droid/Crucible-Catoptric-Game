@@ -52,6 +52,12 @@ const LEVELS = [
     difficulty: "Tutorial",
     parTime: 25,
     tutorial: true,
+    celebration: {
+      icon: "☀",
+      kicker: "FIRST SPARK IGNITED",
+      message: "You awakened the First Spark! The ancient solar forge stirs to life.",
+      burstColor: "#ffd45e",
+    },
     lavaChannels: [
       { x1: 0.08, y1: 0.88, x2: 0.92, y2: 0.88, width: 22 },
     ],
@@ -99,6 +105,12 @@ const LEVELS = [
     objective: "Align M1 & M2 via Gear Switch S2, open B1, and energize R1 & R2",
     difficulty: "Apprentice",
     parTime: 45,
+    celebration: {
+      icon: "⚙",
+      kicker: "GEARWORK SYNCHRONIZED",
+      message: "Masterful gearwork! Synchronized mirrors now channel twin crucibles.",
+      burstColor: "#ffb84d",
+    },
     lavaChannels: [
       { x1: 0.44, y1: 0.10, x2: 0.44, y2: 0.90, width: 22 },
       { x1: 0.10, y1: 0.90, x2: 0.90, y2: 0.90, width: 18 },
@@ -158,6 +170,12 @@ const LEVELS = [
     objective: "Route the sweeping sunbeam through the molten maze to energize R1, R2 & R3",
     difficulty: "Journeyman",
     parTime: 65,
+    celebration: {
+      icon: "◈",
+      kicker: "LABYRINTH CONQUERED",
+      message: "The Molten Maze yields to your precision through fire and shifting light.",
+      burstColor: "#ff8c29",
+    },
     lavaChannels: [
       { x1: 0.08, y1: 0.12, x2: 0.92, y2: 0.12, width: 18 },
       { x1: 0.08, y1: 0.88, x2: 0.92, y2: 0.88, width: 18 },
@@ -228,6 +246,12 @@ const LEVELS = [
     objective: "Route sunlight through all 4 Solar Crucibles (R1–R4) past active slag hazards",
     difficulty: "Artificer",
     parTime: 85,
+    celebration: {
+      icon: "🔥",
+      kicker: "BLAST FURNACES TAMED",
+      message: "Four roaring crucibles blaze! Even the blast furnaces bow to your aim.",
+      burstColor: "#ff661a",
+    },
     lavaChannels: [
       { x1: 0.08, y1: 0.10, x2: 0.92, y2: 0.10, width: 18 },
       { x1: 0.08, y1: 0.90, x2: 0.92, y2: 0.90, width: 18 },
@@ -304,6 +328,12 @@ const LEVELS = [
     difficulty: "Grandmaster",
     parTime: 110,
     isFinalLevel: true,
+    celebration: {
+      icon: "👑",
+      kicker: "MASTER ARTIFICER • ALL CHAMBERS CONQUERED",
+      message: "All five crucibles converge in blinding solar harmony. The Great Foundry is restored!",
+      burstColor: "#fff0a8",
+    },
     lavaChannels: [
       { x1: 0.08, y1: 0.10, x2: 0.92, y2: 0.10, width: 18 },
       { x1: 0.08, y1: 0.90, x2: 0.92, y2: 0.90, width: 18 },
@@ -846,7 +876,15 @@ class FoundryRenderer {
     this.ctx = ctx;
   }
 
-  renderFrame(scene, timeSec, width, height, particles, settings = { machinery: true, glow: true }) {
+  renderFrame(
+    scene,
+    timeSec,
+    width,
+    height,
+    particles,
+    settings = { machinery: true, glow: true },
+    isVictory = false
+  ) {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, width, height);
 
@@ -895,9 +933,32 @@ class FoundryRenderer {
       );
     }
 
-    // Layer 6: Floating sparks & atmospheric vignette
+    // Layer 6: Floating sparks, celebratory foundry illumination & vignette
     particles.render(ctx);
+    if (isVictory) {
+      this.drawFoundryIllumination(timeSec, width, height);
+    }
     this.drawVignette(width, height);
+  }
+
+  drawFoundryIllumination(timeSec, width, height) {
+    const ctx = this.ctx;
+    const pulse = 0.78 + Math.sin(timeSec * 3.5) * 0.22;
+    const grad = ctx.createRadialGradient(
+      width * 0.5,
+      height * 0.5,
+      Math.min(width, height) * 0.08,
+      width * 0.5,
+      height * 0.5,
+      Math.max(width, height) * 0.72
+    );
+    grad.addColorStop(0, `rgba(255, 224, 120, ${0.26 * pulse})`);
+    grad.addColorStop(0.55, `rgba(255, 175, 50, ${0.14 * pulse})`);
+    grad.addColorStop(1, "rgba(255, 140, 20, 0)");
+    ctx.save();
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, height);
+    ctx.restore();
   }
 
   drawFoundryFloor(width, height, glowEnabled) {
@@ -2586,9 +2647,15 @@ class GameEngine {
       hudAngleValue: document.getElementById("hud-angle-value"),
       btnSound: document.getElementById("btn-sound"),
       pauseChamberName: document.getElementById("pause-chamber-name"),
+      victoryCrestIcon: document.getElementById("victory-crest-icon"),
+      victoryKicker: document.getElementById("victory-kicker"),
+      victoryTitle: document.getElementById("victory-title"),
       victoryChamberName: document.getElementById("victory-chamber-name"),
+      victoryMessage: document.getElementById("victory-message"),
       victoryStars: document.getElementById("victory-stars"),
-      victoryTime: document.getElementById("victory-time"),
+      victoryStatReceivers: document.getElementById("victory-stat-receivers"),
+      victoryStatTime: document.getElementById("victory-stat-time"),
+      victoryStatMoves: document.getElementById("victory-stat-moves"),
       btnNextLevel: document.getElementById("btn-next-level"),
       stageObjective: document.getElementById("stage-objective"),
       objectiveText: document.getElementById("objective-text"),
@@ -2854,6 +2921,7 @@ class GameEngine {
       objective: blueprint.objective || "Energize all Solar Crucibles",
       tutorial: Boolean(blueprint.tutorial),
       isFinalLevel: Boolean(blueprint.isFinalLevel),
+      celebration: blueprint.celebration || null,
       lavaChannels: (blueprint.lavaChannels || []).map((c) => ({ ...c })),
       slagAreas: (blueprint.slagAreas || []).map((s) => ({ ...s })),
       slagHazards: (blueprint.slagHazards || []).map((h) => ({
@@ -3455,30 +3523,47 @@ class GameEngine {
     this._saveProgress();
     this._buildLevelCards();
 
+    const cel = this.scene.celebration || {};
     const isFinale = Boolean(this.scene?.isFinalLevel);
-    this.ui.overlayVictory.classList.toggle("is-finale", isFinale);
 
-    const kickerEl = this.ui.overlayVictory.querySelector(".panel-kicker");
-    const titleEl = this.ui.overlayVictory.querySelector(".victory-title");
-
-    if (this.ui.victoryStars) {
-      this.ui.victoryStars.textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
-    }
-
+    this.ui.overlayVictory.className = "overlay overlay--victory";
+    this.ui.overlayVictory.classList.add(`is-celebration-${levelId}`);
     if (isFinale) {
-      kickerEl.textContent = "MASTER ARTIFICER • ALL CHAMBERS CONQUERED";
-      titleEl.textContent = "THE GRAND CRUCIBLE AWAKENED";
-      this.ui.victoryChamberName.textContent =
-        "All five solar crucibles blaze in unison. The Great Foundry is restored!";
-      this.ui.btnNextLevel.textContent = "Play Again from Chamber I";
-    } else {
-      kickerEl.textContent = "SOLAR CRUCIBLE AWAKENED";
-      titleEl.textContent = "CHAMBER COMPLETE";
-      this.ui.victoryChamberName.textContent = `${this.scene.code} — ${this.scene.name}`;
-      this.ui.btnNextLevel.textContent = "Next Chamber";
+      this.ui.overlayVictory.classList.add("is-finale");
     }
 
-    this.ui.victoryTime.textContent = `Completion Time: ${this.levelElapsed.toFixed(1)}s`;
+    this.ui.victoryCrestIcon.textContent = cel.icon || "☀";
+    this.ui.victoryKicker.textContent = cel.kicker || "SOLAR CRUCIBLE AWAKENED";
+    this.ui.victoryTitle.textContent = isFinale ? "THE GRAND CRUCIBLE AWAKENED" : "LEVEL COMPLETED";
+    this.ui.victoryChamberName.textContent = `${this.scene.code} — ${this.scene.name}`;
+    this.ui.victoryMessage.textContent =
+      cel.message || "Sunlight courses cleanly through the foundry crucibles.";
+
+    this.ui.victoryStars.innerHTML = [1, 2, 3]
+      .map((n) => `<span class="victory-star ${n <= stars ? "is-earned" : ""}">★</span>`)
+      .join("");
+
+    const totalRec = this.scene.receivers.length;
+    const litRec = this.scene.receivers.filter((r) => r.energized).length;
+    this.ui.victoryStatReceivers.textContent = `${litRec} / ${totalRec}`;
+    this.ui.victoryStatTime.textContent = `${this.levelElapsed.toFixed(1)}s`;
+    this.ui.victoryStatMoves.textContent = String(this.moves);
+
+    this.ui.btnNextLevel.textContent = isFinale ? "Play Again from Chamber I" : "Next Level";
+
+    // Golden completion bursts across receivers (+ Grand Crucible firework cascade)
+    const burstColor = cel.burstColor || THEME.sunGold;
+    for (const rec of this.scene.receivers) {
+      const rx = rec.x * this.width;
+      const ry = rec.y * this.height;
+      this.particles.spawnLightBurst(rx, ry, isFinale ? 110 : 85, burstColor);
+      this.particles.spawnSparkBurst(rx, ry, isFinale ? 28 : 18, burstColor);
+    }
+    if (isFinale) {
+      this.particles.spawnLightBurst(this.width * 0.5, this.height * 0.5, 180, "#fff4b8");
+      this.particles.spawnSparkBurst(this.width * 0.5, this.height * 0.5, 45, "#ffd45e");
+    }
+
     this.setState(GameState.LEVEL_COMPLETE);
   }
 
@@ -3585,7 +3670,8 @@ class GameEngine {
       this.width,
       this.height,
       this.particles,
-      this.settings
+      this.settings,
+      this.state === GameState.LEVEL_COMPLETE
     );
 
     requestAnimationFrame((ts) => this._loop(ts));
