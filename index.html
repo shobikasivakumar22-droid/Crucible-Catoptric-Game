@@ -208,10 +208,17 @@
           <div class="settings-list">
             <label class="setting-row">
               <span class="setting-info">
-                <strong>Master Audio Volume</strong>
-                <small>Foundry ambience, furnace &amp; SFX</small>
+                <strong>Foundry Music &amp; Ambience</strong>
+                <small>Background industrial drone &amp; furnace</small>
               </span>
-              <input id="setting-volume" type="range" min="0" max="100" value="70" class="steampunk-range" />
+              <input id="setting-music-volume" type="range" min="0" max="100" value="65" class="steampunk-range" />
+            </label>
+            <label class="setting-row">
+              <span class="setting-info">
+                <strong>Sound Effects (SFX)</strong>
+                <small>Mirrors, switches, chimes &amp; UI</small>
+              </span>
+              <input id="setting-sfx-volume" type="range" min="0" max="100" value="80" class="steampunk-range" />
             </label>
             <label class="setting-row">
               <span class="setting-info">
@@ -296,8 +303,28 @@
           <p class="pause-subtitle" id="pause-chamber-name">Chamber I</p>
           <div class="menu-buttons">
             <button class="btn btn-primary" id="btn-resume" type="button">Resume</button>
-            <button class="btn btn-brass" id="btn-pause-reset" type="button">Reset Chamber</button>
+            <button class="btn btn-brass" id="btn-pause-reset" type="button">Restart Level</button>
+            <button class="btn btn-brass" id="btn-pause-settings" type="button">Settings</button>
+            <button class="btn btn-brass" id="btn-pause-howto" type="button">Controls</button>
             <button class="btn btn-ghost" id="btn-to-menu" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section class="overlay overlay--gameover hidden" id="overlay-gameover" aria-label="Game Over">
+        <div class="foundry-panel gameover-panel">
+          <div class="panel-corner tl"></div><div class="panel-corner tr"></div>
+          <div class="panel-corner bl"></div><div class="panel-corner br"></div>
+          <p class="panel-kicker">CRITICAL THERMAL SURGE</p>
+          <h2 class="panel-title gameover-title">FORGE OVERHEATED</h2>
+          <p class="pause-subtitle" id="gameover-reason">
+            A parabolic reflector remained jammed in cooling slag crust too long.
+          </p>
+          <div class="menu-buttons">
+            <button class="btn btn-primary" id="btn-gameover-retry" type="button">Restart Level</button>
+            <button class="btn btn-brass" id="btn-gameover-levels" type="button">Select Chamber</button>
+            <button class="btn btn-ghost" id="btn-gameover-menu" type="button">Main Menu</button>
           </div>
         </div>
       </section>
@@ -344,7 +371,7 @@
       <span class="status-hint" id="status-hint">
         Click a parabolic reflector to select. Drag to move, Q/E or Scroll to rotate.
       </span>
-      <span class="status-phase">PHASE 17 &bull; UNIQUE CELEBRATION SYSTEM</span>
+      <span class="status-phase">PHASE 18 &bull; GAME MANAGEMENT SYSTEM</span>
     </footer>
   </div>
 

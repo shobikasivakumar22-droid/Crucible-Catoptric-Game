@@ -996,9 +996,22 @@ kbd {
 }
 
 .pause-panel .menu-buttons,
-.victory-panel .menu-buttons {
+.victory-panel .menu-buttons,
+.gameover-panel .menu-buttons {
   flex-direction: column;
   margin-bottom: 0;
+}
+
+.gameover-panel {
+  max-width: 420px;
+  text-align: center;
+  border-color: #d9532f;
+  box-shadow: var(--shadow-foundry), 0 0 40px rgba(255, 72, 0, 0.28);
+}
+
+.gameover-title {
+  color: #ff7e57;
+  text-shadow: 0 0 18px rgba(255, 72, 0, 0.55);
 }
 
 /* Objective HUD & Guided Tutorial Banner */

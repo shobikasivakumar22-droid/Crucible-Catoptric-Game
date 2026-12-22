@@ -16,6 +16,8 @@ const GameState = Object.freeze({
   PLAYING: "PLAYING",
   PAUSED: "PAUSED",
   LEVEL_COMPLETE: "LEVEL_COMPLETE",
+  GAME_OVER: "GAME_OVER",
+  SETTINGS: "SETTINGS",
 });
 
 const THEME = Object.freeze({
@@ -2361,6 +2363,7 @@ class MenuBackdropRenderer {
 }
 
 const PROGRESS_STORAGE_KEY = "crucible_catoptric_progress_v1";
+const SETTINGS_STORAGE_KEY = "crucible_catoptric_settings_v1";
 
 function getLevelIconSVG(levelId) {
   switch (levelId) {
@@ -2415,9 +2418,12 @@ class SoundEngine {
   constructor() {
     this.ctx = null;
     this.masterGain = null;
+    this.musicGain = null;
+    this.sfxGain = null;
     this.ambientStarted = false;
     this.muted = false;
-    this.volume = 0.7;
+    this.musicVolume = 0.65;
+    this.sfxVolume = 0.8;
     this._lastRotateTime = 0;
   }
 
@@ -2426,8 +2432,16 @@ class SoundEngine {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       this.ctx = new AudioCtx();
       this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.value = this.muted ? 0 : this.volume;
+      this.masterGain.gain.value = this.muted ? 0 : 1;
       this.masterGain.connect(this.ctx.destination);
+
+      this.musicGain = this.ctx.createGain();
+      this.musicGain.gain.value = this.musicVolume;
+      this.musicGain.connect(this.masterGain);
+
+      this.sfxGain = this.ctx.createGain();
+      this.sfxGain.gain.value = this.sfxVolume;
+      this.sfxGain.connect(this.masterGain);
     }
     if (this.ctx && this.ctx.state === "suspended") {
       this.ctx.resume().catch(() => {});
@@ -2439,7 +2453,7 @@ class SoundEngine {
   }
 
   _startAmbience() {
-    if (!this.ctx || !this.masterGain || this.ambientStarted) return;
+    if (!this.ctx || !this.musicGain || this.ambientStarted) return;
     this.ambientStarted = true;
 
     // 1. Foundry ambient low industrial drone
@@ -2450,10 +2464,10 @@ class SoundEngine {
     droneOsc.frequency.value = 52;
     droneFilter.type = "lowpass";
     droneFilter.frequency.value = 135;
-    droneGain.gain.value = 0.038;
+    droneGain.gain.value = 0.045;
     droneOsc.connect(droneFilter);
     droneFilter.connect(droneGain);
-    droneGain.connect(this.masterGain);
+    droneGain.connect(this.musicGain);
     droneOsc.start();
 
     // 2. Furnace fire roar (filtered brown noise loop)
@@ -2476,22 +2490,25 @@ class SoundEngine {
     furnaceFilter.Q.value = 0.7;
 
     const furnaceGain = this.ctx.createGain();
-    furnaceGain.gain.value = 0.085;
+    furnaceGain.gain.value = 0.095;
 
     noise.connect(furnaceFilter);
     furnaceFilter.connect(furnaceGain);
-    furnaceGain.connect(this.masterGain);
+    furnaceGain.connect(this.musicGain);
     noise.start();
   }
 
-  setVolume(val) {
-    this.volume = Math.max(0, Math.min(1, val));
-    if (this.masterGain && this.ctx) {
-      this.masterGain.gain.setTargetAtTime(
-        this.muted ? 0 : this.volume,
-        this.ctx.currentTime,
-        0.02
-      );
+  setMusicVolume(val) {
+    this.musicVolume = Math.max(0, Math.min(1, val));
+    if (this.musicGain && this.ctx) {
+      this.musicGain.gain.setTargetAtTime(this.musicVolume, this.ctx.currentTime, 0.02);
+    }
+  }
+
+  setSfxVolume(val) {
+    this.sfxVolume = Math.max(0, Math.min(1, val));
+    if (this.sfxGain && this.ctx) {
+      this.sfxGain.gain.setTargetAtTime(this.sfxVolume, this.ctx.currentTime, 0.02);
     }
   }
 
@@ -2499,18 +2516,14 @@ class SoundEngine {
     this.muted = !this.muted;
     this._ensureContext();
     if (this.masterGain && this.ctx) {
-      this.masterGain.gain.setTargetAtTime(
-        this.muted ? 0 : this.volume,
-        this.ctx.currentTime,
-        0.02
-      );
+      this.masterGain.gain.setTargetAtTime(this.muted ? 0 : 1, this.ctx.currentTime, 0.02);
     }
     return this.muted;
   }
 
   _tone(freq, duration, type = "sine", gainVal = 0.08, delay = 0) {
     const ctx = this._ensureContext();
-    if (!ctx || !this.masterGain) return;
+    if (!ctx || !this.sfxGain) return;
     const now = ctx.currentTime + delay;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -2519,7 +2532,7 @@ class SoundEngine {
     gain.gain.setValueAtTime(gainVal, now);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
     osc.connect(gain);
-    gain.connect(this.masterGain);
+    gain.connect(this.sfxGain);
     osc.start(now);
     osc.stop(now + duration);
   }
@@ -2578,13 +2591,13 @@ class GameEngine {
     this.menuBackdrop = new MenuBackdropRenderer(document.getElementById("menu-canvas"));
     this.particles = new ParticleSystem(45);
 
-    this.settings = {
-      embers: "high",
-      machinery: true,
-      glow: true,
-    };
+    this.settings = this._loadSettings();
+    this.sound.setMusicVolume(this.settings.musicVolume);
+    this.sound.setSfxVolume(this.settings.sfxVolume);
+    this.sound.muted = this.settings.muted;
 
     this.state = GameState.MENU;
+    this.returnState = GameState.MENU;
     this.currentLevelIndex = 0;
     this.scene = null;
 
@@ -2600,14 +2613,12 @@ class GameEngine {
     this.elapsedTime = 0;
     this.levelElapsed = 0;
     this.moves = 0;
+    this.overheat = 0;
     this.levelCompleted = false;
-
-    this.stage.classList.remove("is-transitioning");
-    void this.stage.offsetWidth;
-    this.stage.classList.add("is-transitioning");
     this.progress = this._loadProgress();
 
     this._cacheDOM();
+    this._applySettingsToUI();
     this._buildLevelCards();
     this._bindUI();
 
@@ -2632,10 +2643,12 @@ class GameEngine {
       overlayMenu: document.getElementById("overlay-menu"),
       overlayLevels: document.getElementById("overlay-levels"),
       overlayPause: document.getElementById("overlay-pause"),
+      overlayGameOver: document.getElementById("overlay-gameover"),
       overlayVictory: document.getElementById("overlay-victory"),
       overlayHowTo: document.getElementById("overlay-howto"),
       overlaySettings: document.getElementById("overlay-settings"),
       overlayCredits: document.getElementById("overlay-credits"),
+      gameoverReason: document.getElementById("gameover-reason"),
       levelsGrid: document.getElementById("levels-grid"),
       levelsSummary: document.getElementById("levels-summary"),
       hudLevelLabel: document.getElementById("hud-level-label"),
@@ -2665,6 +2678,49 @@ class GameEngine {
       tutorialText: document.getElementById("tutorial-text"),
       statusHint: document.getElementById("status-hint"),
     };
+  }
+
+  _loadSettings() {
+    const defaults = {
+      embers: "high",
+      machinery: true,
+      glow: true,
+      musicVolume: 0.65,
+      sfxVolume: 0.8,
+      muted: false,
+    };
+    try {
+      const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+      if (!raw) return defaults;
+      return { ...defaults, ...JSON.parse(raw) };
+    } catch {
+      return defaults;
+    }
+  }
+
+  _saveSettings() {
+    try {
+      localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(this.settings));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  _applySettingsToUI() {
+    document.getElementById("setting-music-volume").value = String(
+      Math.round(this.settings.musicVolume * 100)
+    );
+    document.getElementById("setting-sfx-volume").value = String(
+      Math.round(this.settings.sfxVolume * 100)
+    );
+    document.getElementById("setting-embers").value = this.settings.embers;
+    document.getElementById("setting-machinery").checked = this.settings.machinery;
+    document.getElementById("setting-glow").checked = this.settings.glow;
+
+    this.ui.btnSound.textContent = this.settings.muted ? "🔇" : "🔊";
+    this.ui.btnSound.classList.toggle("is-muted", this.settings.muted);
+    this.ui.overlayMenu.classList.toggle("no-glow", !this.settings.glow);
+    this.menuBackdrop.setEmberMode(this.settings.embers);
   }
 
   _loadProgress() {
@@ -2778,19 +2834,22 @@ class GameEngine {
       this.setState(GameState.PLAYING);
     });
     document.getElementById("btn-open-levels").addEventListener("click", () => {
+      this.returnState = GameState.MENU;
       this.setState(GameState.LEVEL_SELECT);
     });
     document.getElementById("btn-levels").addEventListener("click", () => {
+      this.returnState = this.state === GameState.MENU ? GameState.MENU : GameState.PLAYING;
       this.setState(GameState.LEVEL_SELECT);
     });
     document.getElementById("btn-close-levels").addEventListener("click", () => {
-      this.setState(this._returnToMenuOnLevelClose ? GameState.MENU : GameState.PLAYING);
+      this.setState(this.returnState || GameState.MENU);
     });
     document.getElementById("btn-reset-progress").addEventListener("click", () => {
       this._resetProgress();
     });
     document.getElementById("btn-reset").addEventListener("click", () => {
       this.loadLevel(this.currentLevelIndex);
+      this.setState(GameState.PLAYING);
     });
     document.getElementById("btn-pause").addEventListener("click", () => {
       this.togglePause();
@@ -2802,7 +2861,25 @@ class GameEngine {
       this.loadLevel(this.currentLevelIndex);
       this.setState(GameState.PLAYING);
     });
+    document.getElementById("btn-pause-settings").addEventListener("click", () => {
+      this.returnState = GameState.PAUSED;
+      this.setState(GameState.SETTINGS);
+    });
+    document.getElementById("btn-pause-howto").addEventListener("click", () => {
+      this._openMenuModal(this.ui.overlayHowTo);
+    });
     document.getElementById("btn-to-menu").addEventListener("click", () => {
+      this.setState(GameState.MENU);
+    });
+    document.getElementById("btn-gameover-retry").addEventListener("click", () => {
+      this.loadLevel(this.currentLevelIndex);
+      this.setState(GameState.PLAYING);
+    });
+    document.getElementById("btn-gameover-levels").addEventListener("click", () => {
+      this.returnState = GameState.GAME_OVER;
+      this.setState(GameState.LEVEL_SELECT);
+    });
+    document.getElementById("btn-gameover-menu").addEventListener("click", () => {
       this.setState(GameState.MENU);
     });
     document.getElementById("btn-next-level").addEventListener("click", () => {
@@ -2827,6 +2904,8 @@ class GameEngine {
     });
     document.getElementById("btn-sound").addEventListener("click", () => {
       const muted = this.sound.toggleMute();
+      this.settings.muted = muted;
+      this._saveSettings();
       this.ui.btnSound.textContent = muted ? "🔇" : "🔊";
       this.ui.btnSound.classList.toggle("is-muted", muted);
     });
@@ -2835,10 +2914,11 @@ class GameEngine {
     });
 
     document.getElementById("btn-settings").addEventListener("click", () => {
-      this._openMenuModal(this.ui.overlaySettings);
+      this.returnState = GameState.MENU;
+      this.setState(GameState.SETTINGS);
     });
     document.getElementById("btn-close-settings").addEventListener("click", () => {
-      this._closeMenuModals();
+      this.setState(this.returnState || GameState.MENU);
     });
 
     document.getElementById("btn-credits").addEventListener("click", () => {
@@ -2849,8 +2929,15 @@ class GameEngine {
     });
 
     // Live Settings Controls
-    document.getElementById("setting-volume").addEventListener("input", (e) => {
-      this.sound.setVolume(Number(e.target.value) / 100);
+    document.getElementById("setting-music-volume").addEventListener("input", (e) => {
+      this.settings.musicVolume = Number(e.target.value) / 100;
+      this.sound.setMusicVolume(this.settings.musicVolume);
+      this._saveSettings();
+    });
+    document.getElementById("setting-sfx-volume").addEventListener("input", (e) => {
+      this.settings.sfxVolume = Number(e.target.value) / 100;
+      this.sound.setSfxVolume(this.settings.sfxVolume);
+      this._saveSettings();
     });
     document.getElementById("setting-embers").addEventListener("change", (e) => {
       this.settings.embers = e.target.value;
@@ -2858,13 +2945,16 @@ class GameEngine {
       this.particles.maxCount =
         this.settings.embers === "off" ? 0 : this.settings.embers === "low" ? 18 : 45;
       this.particles.seed(this.width, this.height);
+      this._saveSettings();
     });
     document.getElementById("setting-machinery").addEventListener("change", (e) => {
       this.settings.machinery = e.target.checked;
+      this._saveSettings();
     });
     document.getElementById("setting-glow").addEventListener("change", (e) => {
       this.settings.glow = e.target.checked;
       this.ui.overlayMenu.classList.toggle("no-glow", !this.settings.glow);
+      this._saveSettings();
     });
 
     // Global button interaction sound & audio context unlock
@@ -2907,6 +2997,7 @@ class GameEngine {
 
     this.levelElapsed = 0;
     this.moves = 0;
+    this.overheat = 0;
     this.levelCompleted = false;
 
     this.stage.classList.remove("is-transitioning");
@@ -2981,13 +3072,8 @@ class GameEngine {
 
     const showMenuBackdrop =
       nextState === GameState.MENU ||
-      (nextState === GameState.LEVEL_SELECT && this._returnToMenuOnLevelClose);
-
-    if (nextState === GameState.MENU) {
-      this._returnToMenuOnLevelClose = true;
-    } else if (nextState === GameState.PLAYING) {
-      this._returnToMenuOnLevelClose = false;
-    }
+      ((nextState === GameState.LEVEL_SELECT || nextState === GameState.SETTINGS) &&
+        this.returnState === GameState.MENU);
 
     if (nextState === GameState.LEVEL_SELECT) {
       this._buildLevelCards();
@@ -2995,10 +3081,20 @@ class GameEngine {
 
     this.ui.overlayMenu.classList.toggle("hidden", !showMenuBackdrop);
     this.ui.overlayLevels.classList.toggle("hidden", nextState !== GameState.LEVEL_SELECT);
+    this.ui.overlaySettings.classList.toggle("hidden", nextState !== GameState.SETTINGS);
     this.ui.overlayPause.classList.toggle("hidden", nextState !== GameState.PAUSED);
+    this.ui.overlayGameOver.classList.toggle("hidden", nextState !== GameState.GAME_OVER);
     this.ui.overlayVictory.classList.toggle("hidden", nextState !== GameState.LEVEL_COMPLETE);
 
     this._syncHUD();
+  }
+
+  triggerGameOver(reason) {
+    if (this.state !== GameState.PLAYING) return;
+    if (this.ui.gameoverReason && reason) {
+      this.ui.gameoverReason.textContent = reason;
+    }
+    this.setState(GameState.GAME_OVER);
   }
 
   togglePause() {
@@ -3227,12 +3323,11 @@ class GameEngine {
     if (key === "escape" || key === "p") {
       if (
         !this.ui.overlayHowTo.classList.contains("hidden") ||
-        !this.ui.overlaySettings.classList.contains("hidden") ||
         !this.ui.overlayCredits.classList.contains("hidden")
       ) {
         this._closeMenuModals();
-      } else if (this.state === GameState.LEVEL_SELECT) {
-        this.setState(this._returnToMenuOnLevelClose ? GameState.MENU : GameState.PLAYING);
+      } else if (this.state === GameState.SETTINGS || this.state === GameState.LEVEL_SELECT) {
+        this.setState(this.returnState || GameState.MENU);
       } else {
         this.togglePause();
       }
@@ -3580,6 +3675,18 @@ class GameEngine {
     if (this.state === GameState.PLAYING) {
       this.levelElapsed += dt;
       this._syncTimerHUD();
+
+      const anyJammed = this.scene?.reflectors.some((r) => r.obstructed);
+      if (anyJammed) {
+        this.overheat = Math.min(100, this.overheat + dt * 12);
+        if (this.overheat >= 100) {
+          this.triggerGameOver(
+            "A parabolic reflector remained jammed in cooling slag crust too long!"
+          );
+        }
+      } else {
+        this.overheat = Math.max(0, this.overheat - dt * 18);
+      }
     }
 
     if (!this.ui.overlayMenu.classList.contains("hidden")) {
