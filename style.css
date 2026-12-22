@@ -700,6 +700,27 @@ body {
   cursor: pointer;
 }
 
+.steampunk-range {
+  width: 130px;
+  accent-color: var(--sun-gold);
+  cursor: pointer;
+}
+
+.stage-container.is-transitioning #game-canvas {
+  animation: chamberFadeIn 0.35s ease-out;
+}
+
+@keyframes chamberFadeIn {
+  from {
+    opacity: 0.35;
+    filter: brightness(1.25);
+  }
+  to {
+    opacity: 1;
+    filter: brightness(1);
+  }
+}
+
 .credits-body {
   text-align: center;
 }

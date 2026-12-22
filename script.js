@@ -387,6 +387,8 @@ const LEVELS = [
 class ParticleSystem {
   constructor(count = 42) {
     this.particles = [];
+    this.sparks = [];
+    this.bursts = [];
     this.maxCount = count;
   }
 
@@ -395,6 +397,35 @@ class ParticleSystem {
     for (let i = 0; i < this.maxCount; i++) {
       this.particles.push(this._createParticle(width, height, true));
     }
+  }
+
+  spawnSparkBurst(x, y, count = 14, color = THEME.sunGold) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = 40 + Math.random() * 110;
+      this.sparks.push({
+        x,
+        y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        size: 1.5 + Math.random() * 2.2,
+        color,
+        life: 0.35 + Math.random() * 0.35,
+        maxLife: 0.7,
+      });
+    }
+  }
+
+  spawnLightBurst(x, y, maxRadius = 64, color = "rgba(255, 224, 120, 0.85)") {
+    this.bursts.push({
+      x,
+      y,
+      radius: 8,
+      maxRadius,
+      color,
+      life: 0.48,
+      maxLife: 0.48,
+    });
   }
 
   _createParticle(width, height, randomY = false) {
@@ -412,7 +443,7 @@ class ParticleSystem {
 
   update(dt, width, height) {
     if (width <= 0 || height <= 0) return;
-    if (this.particles.length === 0) this.seed(width, height);
+    if (this.particles.length === 0 && this.maxCount > 0) this.seed(width, height);
 
     for (let i = 0; i < this.particles.length; i++) {
       const p = this.particles[i];
@@ -423,6 +454,24 @@ class ParticleSystem {
       if (p.y < -12 || p.life <= 0) {
         this.particles[i] = this._createParticle(width, height, false);
       }
+    }
+
+    for (let i = this.sparks.length - 1; i >= 0; i--) {
+      const s = this.sparks[i];
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.vx *= 0.94;
+      s.vy *= 0.94;
+      s.life -= dt;
+      if (s.life <= 0) this.sparks.splice(i, 1);
+    }
+
+    for (let i = this.bursts.length - 1; i >= 0; i--) {
+      const b = this.bursts[i];
+      b.life -= dt;
+      const t = 1 - Math.max(0, b.life / b.maxLife);
+      b.radius = 8 + (b.maxRadius - 8) * (1 - (1 - t) * (1 - t));
+      if (b.life <= 0) this.bursts.splice(i, 1);
     }
   }
 
@@ -435,6 +484,24 @@ class ParticleSystem {
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    for (const s of this.sparks) {
+      ctx.globalAlpha = Math.max(0, s.life / s.maxLife);
+      ctx.fillStyle = s.color;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    for (const b of this.bursts) {
+      const alpha = Math.max(0, b.life / b.maxLife);
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = b.color;
+      ctx.lineWidth = 3 * alpha + 1;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+      ctx.stroke();
     }
     ctx.restore();
   }
@@ -2286,29 +2353,103 @@ function getLevelIconSVG(levelId) {
 class SoundEngine {
   constructor() {
     this.ctx = null;
+    this.masterGain = null;
+    this.ambientStarted = false;
     this.muted = false;
+    this.volume = 0.7;
+    this._lastRotateTime = 0;
   }
 
   _ensureContext() {
-    if (this.muted) return null;
     if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       this.ctx = new AudioCtx();
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.value = this.muted ? 0 : this.volume;
+      this.masterGain.connect(this.ctx.destination);
     }
     if (this.ctx && this.ctx.state === "suspended") {
       this.ctx.resume().catch(() => {});
     }
-    return this.ctx;
+    if (this.ctx && !this.ambientStarted) {
+      this._startAmbience();
+    }
+    return this.muted ? null : this.ctx;
+  }
+
+  _startAmbience() {
+    if (!this.ctx || !this.masterGain || this.ambientStarted) return;
+    this.ambientStarted = true;
+
+    // 1. Foundry ambient low industrial drone
+    const droneOsc = this.ctx.createOscillator();
+    const droneFilter = this.ctx.createBiquadFilter();
+    const droneGain = this.ctx.createGain();
+    droneOsc.type = "sawtooth";
+    droneOsc.frequency.value = 52;
+    droneFilter.type = "lowpass";
+    droneFilter.frequency.value = 135;
+    droneGain.gain.value = 0.038;
+    droneOsc.connect(droneFilter);
+    droneFilter.connect(droneGain);
+    droneGain.connect(this.masterGain);
+    droneOsc.start();
+
+    // 2. Furnace fire roar (filtered brown noise loop)
+    const bufferSize = this.ctx.sampleRate * 2;
+    const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    let lastOut = 0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      data[i] = (lastOut + 0.02 * white) / 1.02;
+      lastOut = data[i];
+    }
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = noiseBuffer;
+    noise.loop = true;
+
+    const furnaceFilter = this.ctx.createBiquadFilter();
+    furnaceFilter.type = "bandpass";
+    furnaceFilter.frequency.value = 220;
+    furnaceFilter.Q.value = 0.7;
+
+    const furnaceGain = this.ctx.createGain();
+    furnaceGain.gain.value = 0.085;
+
+    noise.connect(furnaceFilter);
+    furnaceFilter.connect(furnaceGain);
+    furnaceGain.connect(this.masterGain);
+    noise.start();
+  }
+
+  setVolume(val) {
+    this.volume = Math.max(0, Math.min(1, val));
+    if (this.masterGain && this.ctx) {
+      this.masterGain.gain.setTargetAtTime(
+        this.muted ? 0 : this.volume,
+        this.ctx.currentTime,
+        0.02
+      );
+    }
   }
 
   toggleMute() {
     this.muted = !this.muted;
+    this._ensureContext();
+    if (this.masterGain && this.ctx) {
+      this.masterGain.gain.setTargetAtTime(
+        this.muted ? 0 : this.volume,
+        this.ctx.currentTime,
+        0.02
+      );
+    }
     return this.muted;
   }
 
   _tone(freq, duration, type = "sine", gainVal = 0.08, delay = 0) {
     const ctx = this._ensureContext();
-    if (!ctx) return;
+    if (!ctx || !this.masterGain) return;
     const now = ctx.currentTime + delay;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -2317,14 +2458,30 @@ class SoundEngine {
     gain.gain.setValueAtTime(gainVal, now);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this.masterGain);
     osc.start(now);
     osc.stop(now + duration);
+  }
+
+  playButton() {
+    this._tone(480, 0.045, "triangle", 0.055, 0);
+  }
+
+  playRotate() {
+    const now = performance.now();
+    if (now - this._lastRotateTime < 65) return;
+    this._lastRotateTime = now;
+    this._tone(310, 0.03, "triangle", 0.035, 0);
   }
 
   playSwitch() {
     this._tone(220, 0.07, "triangle", 0.09, 0);
     this._tone(340, 0.06, "square", 0.04, 0.03);
+  }
+
+  playPlate() {
+    this._tone(110, 0.12, "triangle", 0.11, 0);
+    this._tone(165, 0.08, "sine", 0.06, 0.02);
   }
 
   playGear() {
@@ -2333,15 +2490,15 @@ class SoundEngine {
   }
 
   playChime() {
-    this._tone(587.33, 0.28, "sine", 0.08, 0);
-    this._tone(880, 0.34, "triangle", 0.05, 0.06);
+    this._tone(587.33, 0.28, "sine", 0.09, 0);
+    this._tone(880, 0.34, "triangle", 0.06, 0.06);
   }
 
   playVictory() {
-    this._tone(440, 0.28, "triangle", 0.08, 0);
-    this._tone(554.37, 0.28, "triangle", 0.08, 0.1);
-    this._tone(659.25, 0.36, "triangle", 0.09, 0.2);
-    this._tone(880, 0.55, "sine", 0.1, 0.32);
+    this._tone(440, 0.28, "triangle", 0.09, 0);
+    this._tone(554.37, 0.28, "triangle", 0.09, 0.1);
+    this._tone(659.25, 0.36, "triangle", 0.1, 0.2);
+    this._tone(880, 0.6, "sine", 0.12, 0.32);
   }
 }
 
@@ -2383,6 +2540,10 @@ class GameEngine {
     this.levelElapsed = 0;
     this.moves = 0;
     this.levelCompleted = false;
+
+    this.stage.classList.remove("is-transitioning");
+    void this.stage.offsetWidth;
+    this.stage.classList.add("is-transitioning");
     this.progress = this._loadProgress();
 
     this._cacheDOM();
@@ -2621,6 +2782,9 @@ class GameEngine {
     });
 
     // Live Settings Controls
+    document.getElementById("setting-volume").addEventListener("input", (e) => {
+      this.sound.setVolume(Number(e.target.value) / 100);
+    });
     document.getElementById("setting-embers").addEventListener("change", (e) => {
       this.settings.embers = e.target.value;
       this.menuBackdrop.setEmberMode(this.settings.embers);
@@ -2634,6 +2798,13 @@ class GameEngine {
     document.getElementById("setting-glow").addEventListener("change", (e) => {
       this.settings.glow = e.target.checked;
       this.ui.overlayMenu.classList.toggle("no-glow", !this.settings.glow);
+    });
+
+    // Global button interaction sound & audio context unlock
+    document.addEventListener("click", (e) => {
+      if (e.target.closest(".btn, .steampunk-btn, .level-card:not(.is-locked)")) {
+        this.sound.playButton();
+      }
     });
   }
 
@@ -2670,6 +2841,10 @@ class GameEngine {
     this.levelElapsed = 0;
     this.moves = 0;
     this.levelCompleted = false;
+
+    this.stage.classList.remove("is-transitioning");
+    void this.stage.offsetWidth;
+    this.stage.classList.add("is-transitioning");
 
     // Deep clone mutable chamber entities & foundry environment props
     this.scene = {
@@ -2857,8 +3032,18 @@ class GameEngine {
     if (!sw || !this.scene) return;
     sw.active = nextActive;
 
+    this.particles.spawnSparkBurst(
+      sw.x * this.width,
+      sw.y * this.height,
+      10,
+      sw.active ? "#8cffb8" : THEME.sunGold
+    );
+
     if (sw.type === "gear" && rotateMirrors) {
       sw.targetGearAngle += Math.PI / 2;
+      this.sound.playRotate();
+    } else if (sw.type === "plate" && nextActive) {
+      this.sound.playPlate();
     }
 
     if (sw.targetId) {
@@ -3041,6 +3226,7 @@ class GameEngine {
           ref.angle = Math.atan2(y - ref.y * this.height, x - ref.x * this.width);
           ref.targetAngle = ref.angle;
           ref.isRotating = false;
+          this.sound.playRotate();
           this._syncHUD();
         } else if (ref.movable) {
           const nx = (x - this.dragOffset.x) / this.width;
@@ -3137,6 +3323,7 @@ class GameEngine {
     selected.angle += delta * step;
     selected.targetAngle = selected.angle;
     selected.isRotating = false;
+    this.sound.playRotate();
     this._syncHUD();
   }
 
@@ -3173,12 +3360,14 @@ class GameEngine {
       selected.angle -= rotSpeed;
       selected.targetAngle = selected.angle;
       selected.isRotating = false;
+      this.sound.playRotate();
       changed = true;
     }
     if (this.input.isKeyHeld("e") || this.input.isKeyHeld("]")) {
       selected.angle += rotSpeed;
       selected.targetAngle = selected.angle;
       selected.isRotating = false;
+      this.sound.playRotate();
       changed = true;
     }
 
@@ -3369,6 +3558,8 @@ class GameEngine {
       this.scene.receivers.forEach((rec, idx) => {
         if (!prevLit[idx] && rec.energized && this.state === GameState.PLAYING) {
           this.sound.playChime();
+          this.particles.spawnLightBurst(rec.x * this.width, rec.y * this.height, 74);
+          this.particles.spawnSparkBurst(rec.x * this.width, rec.y * this.height, 16, THEME.sunGold);
         }
         const lockTarget = rec.locked ? 1 : 0;
         rec.lockProgress += (lockTarget - rec.lockProgress) * Math.min(1, dt * 10);
