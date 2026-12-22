@@ -93,51 +93,59 @@ const LEVELS = [
   {
     id: 2,
     code: "CHAMBER II",
-    name: "Twin Bellows",
-    subtitle: "Dual-mirror relay over molten trench",
+    name: "THE ROTATING CHAMBER",
+    subtitle: "Dual-receiver relay & 45° gear switches",
+    objective: "Align M1 & M2 via Gear Switch S2, open B1, and energize R1 & R2",
     difficulty: "Apprentice",
     lavaChannels: [
-      { x1: 0.50, y1: 0.08, x2: 0.50, y2: 0.92, width: 26 },
+      { x1: 0.44, y1: 0.10, x2: 0.44, y2: 0.90, width: 22 },
+      { x1: 0.10, y1: 0.90, x2: 0.90, y2: 0.90, width: 18 },
     ],
     slagAreas: [
-      { x: 0.44, y: 0.22, rx: 0.05, ry: 0.06, rot: 0.3 },
-      { x: 0.56, y: 0.76, rx: 0.055, ry: 0.065, rot: -0.25 },
+      { x: 0.44, y: 0.20, rx: 0.05, ry: 0.055, rot: 0.3 },
+      { x: 0.56, y: 0.84, rx: 0.055, ry: 0.04, rot: -0.2 },
     ],
     slagHazards: [
-      { id: "H1", x: 0.48, y: 0.48, rx: 0.055, ry: 0.055, cycle: 10, offset: 0 },
-      { id: "H2", x: 0.32, y: 0.42, rx: 0.048, ry: 0.048, cycle: 10, offset: 5 },
+      { id: "H1", x: 0.84, y: 0.48, rx: 0.052, ry: 0.052, cycle: 12, offset: 2 },
     ],
     platforms: [
-      { x: 0.06, y: 0.16, w: 0.34, h: 0.24 },
-      { x: 0.62, y: 0.58, w: 0.30, h: 0.26 },
+      { x: 0.06, y: 0.16, w: 0.35, h: 0.20 },
+      { x: 0.28, y: 0.62, w: 0.14, h: 0.20 },
+      { x: 0.58, y: 0.62, w: 0.32, h: 0.20 },
+      { x: 0.76, y: 0.12, w: 0.16, h: 0.20 },
     ],
     pipes: [
-      { points: [[0.03, 0.78], [0.22, 0.78], [0.22, 0.92]], radius: 8, valves: [{ x: 0.14, y: 0.78 }] },
-      { points: [[0.62, 0.08], [0.85, 0.08], [0.85, 0.28]], radius: 8, valves: [{ x: 0.74, y: 0.08 }] },
+      { points: [[0.03, 0.78], [0.22, 0.78], [0.22, 0.90]], radius: 8, valves: [{ x: 0.14, y: 0.78 }] },
+      { points: [[0.56, 0.08], [0.94, 0.08], [0.94, 0.36]], radius: 8, valves: [{ x: 0.70, y: 0.08 }] },
     ],
     furnaces: [
-      { x: 0.14, y: 0.84, scale: 0.95 },
-      { x: 0.86, y: 0.16, scale: 0.95 },
+      { x: 0.12, y: 0.82, scale: 0.92 },
+      { x: 0.64, y: 0.14, scale: 0.88 },
     ],
     machinery: [
-      { x: 0.20, y: 0.80, r: 26, teeth: 10, speed: 0.5 },
-      { x: 0.80, y: 0.20, r: 26, teeth: 10, speed: -0.5 },
+      { x: 0.20, y: 0.82, r: 26, teeth: 10, speed: 0.5 },
+      { x: 0.56, y: 0.18, r: 26, teeth: 10, speed: -0.5 },
+      { x: 0.61, y: 0.24, r: 18, teeth: 8, speed: 0.72 },
     ],
     braziers: [
-      { x: 0.39, y: 0.16 },
-      { x: 0.61, y: 0.84 },
+      { x: 0.39, y: 0.14 },
+      { x: 0.91, y: 0.82 },
     ],
-    emitter: { x: 0.12, y: 0.26, angle: 0.15 },
-    receivers: [{ id: "R1", x: 0.86, y: 0.72, radius: 26, locked: true }],
-    obstacles: [{ id: "B1", x: 0.30, y: 0.56, w: 0.08, h: 0.14, retracted: false }],
+    emitter: { x: 0.12, y: 0.26, angle: 0 },
+    receivers: [
+      { id: "R1", x: 0.66, y: 0.72, radius: 24, locked: false },
+      { id: "R2", x: 0.84, y: 0.22, radius: 26, locked: true },
+    ],
+    obstacles: [{ id: "B1", x: 0.50, y: 0.62, w: 0.05, h: 0.20, retracted: false }],
     switches: [
-      { id: "S1", type: "lever", x: 0.18, y: 0.62, active: false, targetId: "B1", label: "Trench Baffle" },
-      { id: "S2", type: "gear", x: 0.62, y: 0.24, active: false, targetReflectors: ["M1", "M2"], label: "Mirrors M1/M2 +45°" },
-      { id: "S3", type: "plate", x: 0.70, y: 0.50, active: false, unlockReceivers: ["R1"], label: "Unlock R1" },
+      { id: "S1", type: "lever", x: 0.52, y: 0.44, active: false, targetId: "B1", label: "Relay Gate" },
+      { id: "S2", type: "gear", x: 0.20, y: 0.48, active: false, targetReflectors: ["M1", "M2"], label: "Rotate M1/M2 +45°" },
+      { id: "S3", type: "plate", x: 0.84, y: 0.72, active: false, unlockReceivers: ["R2"], label: "Unlock R2" },
     ],
     reflectors: [
-      { id: "M1", x: 0.32, y: 0.28, angle: Math.PI / 3, radius: 34, movable: true },
-      { id: "M2", x: 0.70, y: 0.70, angle: -Math.PI / 3, radius: 34, movable: true },
+      { id: "M1", x: 0.36, y: 0.26, angle: Math.PI * 0.5, radius: 34, movable: false },
+      { id: "M2", x: 0.36, y: 0.72, angle: -Math.PI * 0.5, radius: 34, movable: false },
+      { id: "M3", x: 0.74, y: 0.42, angle: -Math.PI * 0.75, radius: 34, movable: true },
     ],
   },
   {
@@ -489,6 +497,7 @@ class CatoptricEngine {
     let oy = scene.emitter.y * height;
     let dx = Math.cos(scene.emitter.angle);
     let dy = Math.sin(scene.emitter.angle);
+    let lastReceiver = null;
 
     // Start ray just outside emitter housing
     ox += dx * 22;
@@ -532,8 +541,9 @@ class CatoptricEngine {
         }
       }
 
-      // 2. Check solar receivers (locked receivers block light until unlocked)
+      // 2. Check solar receivers (locked receivers block light; unlocked crystal receivers transmit it)
       for (const rec of scene.receivers) {
+        if (rec === lastReceiver) continue;
         const hit = this._intersectCircle(
           ox,
           oy,
@@ -572,8 +582,13 @@ class CatoptricEngine {
       if (closest.type === "receive") {
         closest.receiver.energized = true;
         impacts.push({ x: closest.x, y: closest.y, type: "receive" });
-        break;
+        lastReceiver = closest.receiver;
+        ox = closest.x + dx * 2;
+        oy = closest.y + dy * 2;
+        continue;
       }
+
+      lastReceiver = null;
 
       if (closest.type === "reflect") {
         impacts.push({ x: closest.x, y: closest.y, type: "reflect" });
@@ -2878,7 +2893,7 @@ class GameEngine {
     this.ui.objectiveProgress.textContent = `${litCount} / ${total} RECEIVER${total === 1 ? "" : "S"}`;
     this.ui.stageObjective.classList.toggle("is-complete", total > 0 && litCount === total);
 
-    // Guided tutorial messages for Level 1: THE FIRST SPARK
+    // Guided tutorial messages for Level 1 & Level 2 tips
     if (this.scene.tutorial && this.state === GameState.PLAYING) {
       this.ui.tutorialBanner.classList.remove("hidden");
       const gateSwitch = this.scene.switches.find((s) => s.id === "S1");
@@ -2893,6 +2908,24 @@ class GameEngine {
       } else {
         this.ui.tutorialText.textContent =
           "STEP 2/3: Drag reflector M1 into the sunbeam and aim its golden knob toward the Solar Crucible (R1).";
+      }
+    } else if (this.scene.id === 2 && this.state === GameState.PLAYING) {
+      this.ui.tutorialBanner.classList.remove("hidden");
+      const gearSw = this.scene.switches.find((s) => s.id === "S2");
+      const gateSw = this.scene.switches.find((s) => s.id === "S1");
+      const plateSw = this.scene.switches.find((s) => s.id === "S3");
+      if (gearSw && !gearSw.active) {
+        this.ui.tutorialText.textContent =
+          "TIP: Click Gear Switch S2 to rotate M1 & M2 by +45° simultaneously and channel the beam.";
+      } else if (gateSw && !gateSw.active) {
+        this.ui.tutorialText.textContent =
+          "TIP: Flip Lever Switch S1 to retract the Relay Gate (B1) blocking R1.";
+      } else if (plateSw && !plateSw.active) {
+        this.ui.tutorialText.textContent =
+          "TIP: Drag movable mirror M3 onto Pressure Plate S3 to unlock R2 and bounce light up!";
+      } else {
+        this.ui.tutorialText.textContent =
+          "TIP: Watch the cooling slag hazard (H1) — wait for it to melt if it blocks the beam to R2!";
       }
     } else {
       this.ui.tutorialBanner.classList.add("hidden");
