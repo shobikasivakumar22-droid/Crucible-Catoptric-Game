@@ -2093,8 +2093,8 @@ class FoundryRenderer {
       ctx.stroke();
 
       // Reflective silver-gold inner concave face
-      ctx.strokeStyle = THEME.mirrorSilver;
-      ctx.lineWidth = 3.2;
+      ctx.strokeStyle = isSelected || ref.isRotating ? "#fff7d6" : THEME.mirrorSilver;
+      ctx.lineWidth = isSelected || ref.isRotating ? 3.8 : 3.2;
       ctx.beginPath();
       ctx.arc(arcCenter, 0, ref.radius - 1.5, Math.PI - 0.76, Math.PI + 0.76);
       ctx.stroke();
@@ -2594,12 +2594,17 @@ class GameEngine {
     this.resize();
     this.loadLevel(0);
     this.setState(GameState.MENU);
+    this._runLoadingSequence();
 
     requestAnimationFrame((ts) => this._loop(ts));
   }
 
   _cacheDOM() {
     this.ui = {
+      overlayLoading: document.getElementById("overlay-loading"),
+      loadingBarFill: document.getElementById("loading-bar-fill"),
+      loadingStatus: document.getElementById("loading-status"),
+      overlayIntro: document.getElementById("overlay-intro"),
       overlayMenu: document.getElementById("overlay-menu"),
       overlayLevels: document.getElementById("overlay-levels"),
       overlayPause: document.getElementById("overlay-pause"),
@@ -2789,7 +2794,32 @@ class GameEngine {
     }
   }
 
+  _runLoadingSequence() {
+    const steps = [
+      { pct: 32, text: "Igniting molten channels..." },
+      { pct: 68, text: "Calibrating parabolic optics..." },
+      { pct: 100, text: "Solar Forge ready!" },
+    ];
+    let idx = 0;
+    const advance = () => {
+      if (idx >= steps.length) {
+        this.ui.overlayLoading.classList.add("hidden");
+        this.ui.overlayIntro.classList.remove("hidden");
+        return;
+      }
+      const s = steps[idx++];
+      this.ui.loadingBarFill.style.width = `${s.pct}%`;
+      this.ui.loadingStatus.textContent = s.text;
+      setTimeout(advance, 260);
+    };
+    setTimeout(advance, 120);
+  }
+
   _bindUI() {
+    document.getElementById("btn-intro-continue").addEventListener("click", () => {
+      this.ui.overlayIntro.classList.add("hidden");
+      this.setState(GameState.MENU);
+    });
     document.getElementById("btn-start").addEventListener("click", () => {
       this.setState(GameState.PLAYING);
     });

@@ -86,6 +86,52 @@
         <span class="tutorial-text" id="tutorial-text"></span>
       </div>
 
+      <!-- Loading Screen Overlay -->
+      <section class="overlay overlay--loading" id="overlay-loading" aria-label="Loading">
+        <div class="loading-box">
+          <div class="loading-crest" aria-hidden="true">
+            <span class="crest-gear crest-gear--outer"></span>
+            <span class="crest-ring"></span>
+            <span class="crest-sun">☀</span>
+          </div>
+          <p class="menu-kicker">SOLAR FORGE &bull; INITIALIZING</p>
+          <h2 class="loading-title">CRUCIBLE CATOPTRIC</h2>
+          <div class="loading-bar">
+            <div class="loading-bar-fill" id="loading-bar-fill"></div>
+          </div>
+          <p class="loading-status" id="loading-status">Calibrating parabolic optics...</p>
+        </div>
+      </section>
+
+      <!-- Game Introduction Screen -->
+      <section class="overlay overlay--intro hidden" id="overlay-intro" aria-label="Game Introduction">
+        <div class="foundry-panel intro-panel">
+          <div class="panel-corner tl"></div><div class="panel-corner tr"></div>
+          <div class="panel-corner bl"></div><div class="panel-corner br"></div>
+          <p class="panel-kicker">PROLOGUE &bull; THE SOLAR FOUNDRY</p>
+          <h2 class="panel-title">AWAKEN THE GREAT FORGE</h2>
+          <p class="intro-story">
+            Deep beneath the volcanic ridge lies an abandoned steampunk foundry powered by
+            concentrated golden sunlight. Its molten channels still burn, yet the five
+            <strong>Solar Crucibles</strong> have gone dark.
+          </p>
+          <p class="intro-story">
+            Without a single hero in sight, you command the forge's brass mechanisms directly:
+            position parabolic reflectors, throw industrial switches, and outmaneuver cooling
+            slag crusts to restore solar harmony.
+          </p>
+          <div class="intro-pillars">
+            <div class="intro-pillar"><span>☀</span><strong>Channel Light</strong></div>
+            <div class="intro-pillar"><span>⚙</span><strong>45° Gearwork</strong></div>
+            <div class="intro-pillar"><span>🔥</span><strong>Avoid Slag Crusts</strong></div>
+          </div>
+          <button class="steampunk-btn steampunk-btn--play" id="btn-intro-continue" type="button">
+            <span class="btn-sheen" aria-hidden="true"></span>
+            <span class="btn-label">ENTER MAIN MENU</span>
+          </button>
+        </div>
+      </section>
+
       <!-- Full-Screen Steampunk Main Menu Overlay -->
       <section class="overlay overlay--menu" id="overlay-menu" aria-label="Main Menu">
         <canvas id="menu-canvas" class="menu-bg-canvas" aria-hidden="true"></canvas>
@@ -371,7 +417,7 @@
       <span class="status-hint" id="status-hint">
         Click a parabolic reflector to select. Drag to move, Q/E or Scroll to rotate.
       </span>
-      <span class="status-phase">PHASE 19 &bull; QA VERIFIED</span>
+      <span class="status-phase">CRUCIBLE CATOPTRIC &bull; v1.0 RELEASE</span>
     </footer>
   </div>
 
