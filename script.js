@@ -15,6 +15,7 @@ const GameState = Object.freeze({
   LEVEL_SELECT: "LEVEL_SELECT",
   PLAYING: "PLAYING",
   PAUSED: "PAUSED",
+  LEVEL_COMPLETE: "LEVEL_COMPLETE",
 });
 
 const THEME = Object.freeze({
@@ -45,49 +46,48 @@ const LEVELS = [
   {
     id: 1,
     code: "CHAMBER I",
-    name: "Hearth of Dawn",
-    subtitle: "Single parabolic mirror alignment",
-    difficulty: "Apprentice",
+    name: "THE FIRST SPARK",
+    subtitle: "Learn reflection & switch basics",
+    objective: "Direct sunlight onto the Solar Crucible",
+    difficulty: "Tutorial",
+    tutorial: true,
     lavaChannels: [
-      { x1: 0.08, y1: 0.86, x2: 0.92, y2: 0.86, width: 24 },
+      { x1: 0.08, y1: 0.88, x2: 0.92, y2: 0.88, width: 22 },
     ],
     slagAreas: [
-      { x: 0.22, y: 0.80, rx: 0.07, ry: 0.04, rot: -0.2 },
-      { x: 0.76, y: 0.82, rx: 0.08, ry: 0.045, rot: 0.15 },
+      { x: 0.22, y: 0.82, rx: 0.07, ry: 0.04, rot: -0.2 },
+      { x: 0.78, y: 0.83, rx: 0.075, ry: 0.04, rot: 0.15 },
     ],
-    slagHazards: [
-      { id: "H1", x: 0.66, y: 0.38, rx: 0.055, ry: 0.055, cycle: 11, offset: 1.5 },
-    ],
+    slagHazards: [],
     platforms: [
-      { x: 0.06, y: 0.36, w: 0.15, h: 0.28 },
-      { x: 0.41, y: 0.43, w: 0.18, h: 0.22 },
-      { x: 0.75, y: 0.14, w: 0.16, h: 0.22 },
+      { x: 0.06, y: 0.42, w: 0.14, h: 0.26 },
+      { x: 0.28, y: 0.46, w: 0.34, h: 0.30 },
+      { x: 0.43, y: 0.11, w: 0.18, h: 0.18 },
     ],
     pipes: [
-      { points: [[0.03, 0.12], [0.28, 0.12], [0.28, 0.22]], radius: 8, valves: [{ x: 0.18, y: 0.12 }] },
+      { points: [[0.03, 0.14], [0.28, 0.14], [0.28, 0.22]], radius: 8, valves: [{ x: 0.16, y: 0.14 }] },
       { points: [[0.97, 0.62], [0.84, 0.62], [0.84, 0.82]], radius: 7, valves: [{ x: 0.84, y: 0.70 }] },
     ],
     furnaces: [
-      { x: 0.16, y: 0.14, scale: 0.95 },
-      { x: 0.88, y: 0.74, scale: 0.85 },
+      { x: 0.14, y: 0.14, scale: 0.9 },
+      { x: 0.88, y: 0.74, scale: 0.82 },
     ],
     machinery: [
-      { x: 0.26, y: 0.18, r: 28, teeth: 10, speed: 0.45 },
-      { x: 0.31, y: 0.23, r: 19, teeth: 8, speed: -0.68 },
+      { x: 0.78, y: 0.20, r: 26, teeth: 10, speed: 0.35 },
+      { x: 0.84, y: 0.26, r: 18, teeth: 8, speed: -0.52 },
     ],
     braziers: [
-      { x: 0.09, y: 0.72 },
+      { x: 0.09, y: 0.76 },
       { x: 0.91, y: 0.16 },
     ],
-    emitter: { x: 0.12, y: 0.50, angle: 0 },
-    receivers: [{ id: "R1", x: 0.82, y: 0.24, radius: 26, locked: false }],
-    obstacles: [{ id: "B1", x: 0.48, y: 0.22, w: 0.06, h: 0.18, retracted: false }],
+    emitter: { x: 0.12, y: 0.56, angle: 0 },
+    receivers: [{ id: "R1", x: 0.52, y: 0.20, radius: 28, locked: false }],
+    obstacles: [{ id: "B1", x: 0.46, y: 0.34, w: 0.12, h: 0.06, retracted: false }],
     switches: [
-      { id: "S1", type: "lever", x: 0.24, y: 0.28, active: false, targetId: "B1", label: "Baffle Gate" },
-      { id: "S2", type: "gear", x: 0.24, y: 0.68, active: false, targetReflectors: ["M1"], label: "Mirror M1 +45°" },
+      { id: "S1", type: "lever", x: 0.24, y: 0.32, active: false, targetId: "B1", label: "Baffle Gate" },
     ],
     reflectors: [
-      { id: "M1", x: 0.50, y: 0.50, angle: -2.65, radius: 34, movable: true },
+      { id: "M1", x: 0.34, y: 0.66, angle: -2.2, radius: 36, movable: true },
     ],
   },
   {
@@ -2197,6 +2197,8 @@ class GameEngine {
 
     this.lastTime = 0;
     this.elapsedTime = 0;
+    this.levelElapsed = 0;
+    this.levelCompleted = false;
 
     this._cacheDOM();
     this._buildLevelCards();
@@ -2223,6 +2225,7 @@ class GameEngine {
       overlayMenu: document.getElementById("overlay-menu"),
       overlayLevels: document.getElementById("overlay-levels"),
       overlayPause: document.getElementById("overlay-pause"),
+      overlayVictory: document.getElementById("overlay-victory"),
       overlayHowTo: document.getElementById("overlay-howto"),
       overlaySettings: document.getElementById("overlay-settings"),
       overlayCredits: document.getElementById("overlay-credits"),
@@ -2232,6 +2235,14 @@ class GameEngine {
       hudSelectedValue: document.getElementById("hud-selected-value"),
       hudAngleValue: document.getElementById("hud-angle-value"),
       pauseChamberName: document.getElementById("pause-chamber-name"),
+      victoryChamberName: document.getElementById("victory-chamber-name"),
+      victoryTime: document.getElementById("victory-time"),
+      btnNextLevel: document.getElementById("btn-next-level"),
+      stageObjective: document.getElementById("stage-objective"),
+      objectiveText: document.getElementById("objective-text"),
+      objectiveProgress: document.getElementById("objective-progress"),
+      tutorialBanner: document.getElementById("tutorial-banner"),
+      tutorialText: document.getElementById("tutorial-text"),
       statusHint: document.getElementById("status-hint"),
     };
   }
@@ -2283,6 +2294,18 @@ class GameEngine {
       this.setState(GameState.PLAYING);
     });
     document.getElementById("btn-to-menu").addEventListener("click", () => {
+      this.setState(GameState.MENU);
+    });
+    document.getElementById("btn-next-level").addEventListener("click", () => {
+      const nextIndex = (this.currentLevelIndex + 1) % LEVELS.length;
+      this.loadLevel(nextIndex);
+      this.setState(GameState.PLAYING);
+    });
+    document.getElementById("btn-victory-replay").addEventListener("click", () => {
+      this.loadLevel(this.currentLevelIndex);
+      this.setState(GameState.PLAYING);
+    });
+    document.getElementById("btn-victory-menu").addEventListener("click", () => {
       this.setState(GameState.MENU);
     });
 
@@ -2355,11 +2378,16 @@ class GameEngine {
     this.currentLevelIndex = safeIndex;
     const blueprint = LEVELS[safeIndex];
 
+    this.levelElapsed = 0;
+    this.levelCompleted = false;
+
     // Deep clone mutable chamber entities & foundry environment props
     this.scene = {
       id: blueprint.id,
       code: blueprint.code,
       name: blueprint.name,
+      objective: blueprint.objective || "Energize all Solar Crucibles",
+      tutorial: Boolean(blueprint.tutorial),
       lavaChannels: (blueprint.lavaChannels || []).map((c) => ({ ...c })),
       slagAreas: (blueprint.slagAreas || []).map((s) => ({ ...s })),
       slagHazards: (blueprint.slagHazards || []).map((h) => ({
@@ -2425,6 +2453,7 @@ class GameEngine {
     this.ui.overlayMenu.classList.toggle("hidden", !showMenuBackdrop);
     this.ui.overlayLevels.classList.toggle("hidden", nextState !== GameState.LEVEL_SELECT);
     this.ui.overlayPause.classList.toggle("hidden", nextState !== GameState.PAUSED);
+    this.ui.overlayVictory.classList.toggle("hidden", nextState !== GameState.LEVEL_COMPLETE);
 
     this._syncHUD();
   }
@@ -2449,6 +2478,7 @@ class GameEngine {
     this.ui.hudLevelLabel.textContent = `${this.scene.code}: ${this.scene.name}`;
     this.ui.pauseChamberName.textContent = `${this.scene.code} — ${this.scene.name}`;
     this.ui.hudStateValue.textContent = this.state;
+    this.ui.objectiveText.textContent = this.scene.objective;
 
     const selected = this._getSelectedReflector();
     const selectedSw = this._getSelectedSwitch();
@@ -2840,6 +2870,45 @@ class GameEngine {
     }
   }
 
+  _updateObjectiveAndTutorial() {
+    if (!this.scene) return;
+    const total = this.scene.receivers.length;
+    const litCount = this.scene.receivers.filter((r) => r.energized).length;
+
+    this.ui.objectiveProgress.textContent = `${litCount} / ${total} RECEIVER${total === 1 ? "" : "S"}`;
+    this.ui.stageObjective.classList.toggle("is-complete", total > 0 && litCount === total);
+
+    // Guided tutorial messages for Level 1: THE FIRST SPARK
+    if (this.scene.tutorial && this.state === GameState.PLAYING) {
+      this.ui.tutorialBanner.classList.remove("hidden");
+      const gateSwitch = this.scene.switches.find((s) => s.id === "S1");
+      const allLit = total > 0 && litCount === total;
+
+      if (allLit) {
+        this.ui.tutorialText.textContent =
+          "STEP 3/3: Sunlight connected! Charging the Solar Crucible...";
+      } else if (gateSwitch && !gateSwitch.active) {
+        this.ui.tutorialText.textContent =
+          "STEP 1/3: Click the brass lever switch (S1) or press Space to retract the Baffle Gate.";
+      } else {
+        this.ui.tutorialText.textContent =
+          "STEP 2/3: Drag reflector M1 into the sunbeam and aim its golden knob toward the Solar Crucible (R1).";
+      }
+    } else {
+      this.ui.tutorialBanner.classList.add("hidden");
+    }
+  }
+
+  _completeLevel() {
+    if (this.levelCompleted) return;
+    this.levelCompleted = true;
+    this.ui.victoryChamberName.textContent = `${this.scene.code} — ${this.scene.name}`;
+    this.ui.victoryTime.textContent = `Completion Time: ${this.levelElapsed.toFixed(1)}s`;
+    const hasNext = this.currentLevelIndex < LEVELS.length - 1;
+    this.ui.btnNextLevel.textContent = hasNext ? "Next Chamber" : "Play Again from Chamber I";
+    this.setState(GameState.LEVEL_COMPLETE);
+  }
+
   _loop(timestamp) {
     if (!this.lastTime) this.lastTime = timestamp;
     const dt = Math.min(0.05, (timestamp - this.lastTime) / 1000);
@@ -2848,6 +2917,10 @@ class GameEngine {
     if (this.state !== GameState.PAUSED) {
       this.elapsedTime += dt;
       this.particles.update(dt, this.width, this.height);
+    }
+
+    if (this.state === GameState.PLAYING) {
+      this.levelElapsed += dt;
     }
 
     if (!this.ui.overlayMenu.classList.contains("hidden")) {
@@ -2897,6 +2970,17 @@ class GameEngine {
         rec.lockProgress += (lockTarget - rec.lockProgress) * Math.min(1, dt * 10);
         const target = rec.energized ? 1 : 0;
         rec.charge += (target - rec.charge) * Math.min(1, dt * 6);
+      }
+
+      this._updateObjectiveAndTutorial();
+
+      if (
+        this.state === GameState.PLAYING &&
+        !this.levelCompleted &&
+        this.scene.receivers.length > 0 &&
+        this.scene.receivers.every((r) => r.energized && r.charge >= 0.85)
+      ) {
+        this._completeLevel();
       }
     }
     this.renderer.renderFrame(

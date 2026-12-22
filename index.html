@@ -56,6 +56,18 @@
     <main class="stage-container" id="stage-container">
       <canvas id="game-canvas" aria-label="Crucible Catoptric Game Canvas"></canvas>
 
+      <!-- Objective HUD & Guided Tutorial Banner -->
+      <aside class="stage-objective" id="stage-objective" aria-live="polite">
+        <span class="objective-kicker">OBJECTIVE</span>
+        <p class="objective-text" id="objective-text">Direct sunlight onto the Solar Crucible</p>
+        <span class="objective-progress" id="objective-progress">0 / 1 RECEIVERS</span>
+      </aside>
+
+      <div class="tutorial-banner hidden" id="tutorial-banner" aria-live="polite">
+        <span class="tutorial-badge">GUIDE</span>
+        <span class="tutorial-text" id="tutorial-text"></span>
+      </div>
+
       <!-- Full-Screen Steampunk Main Menu Overlay -->
       <section class="overlay overlay--menu" id="overlay-menu" aria-label="Main Menu">
         <canvas id="menu-canvas" class="menu-bg-canvas" aria-hidden="true"></canvas>
@@ -258,6 +270,23 @@
           </div>
         </div>
       </section>
+
+      <!-- Level Complete Overlay -->
+      <section class="overlay overlay--victory hidden" id="overlay-victory" aria-label="Chamber Complete">
+        <div class="foundry-panel victory-panel">
+          <div class="panel-corner tl"></div><div class="panel-corner tr"></div>
+          <div class="panel-corner bl"></div><div class="panel-corner br"></div>
+          <p class="panel-kicker">SOLAR CRUCIBLE AWAKENED</p>
+          <h2 class="panel-title victory-title">CHAMBER COMPLETE</h2>
+          <p class="victory-subtitle" id="victory-chamber-name">CHAMBER I — THE FIRST SPARK</p>
+          <p class="victory-time" id="victory-time">Completion Time: 0.0s</p>
+          <div class="menu-buttons">
+            <button class="btn btn-primary" id="btn-next-level" type="button">Next Chamber</button>
+            <button class="btn btn-brass" id="btn-victory-replay" type="button">Replay Chamber</button>
+            <button class="btn btn-ghost" id="btn-victory-menu" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
     </main>
 
     <!-- Bottom Status Strip -->
@@ -265,7 +294,7 @@
       <span class="status-hint" id="status-hint">
         Click a parabolic reflector to select. Drag to move, Q/E or Scroll to rotate.
       </span>
-      <span class="status-phase">PHASE 08 &bull; COOLING SLAG HAZARDS</span>
+      <span class="status-phase">PHASE 09 &bull; LEVEL 1: THE FIRST SPARK</span>
     </footer>
   </div>
 

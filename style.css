@@ -796,9 +796,118 @@ kbd {
   margin: 0.4rem 0 1.35rem;
 }
 
-.pause-panel .menu-buttons {
+.pause-panel .menu-buttons,
+.victory-panel .menu-buttons {
   flex-direction: column;
   margin-bottom: 0;
+}
+
+/* Objective HUD & Guided Tutorial Banner */
+.stage-objective {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  z-index: 10;
+  max-width: 310px;
+  padding: 0.65rem 0.9rem;
+  background: rgba(15, 11, 12, 0.84);
+  border: 1px solid var(--border-brass);
+  border-left: 3px solid var(--sun-gold);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+}
+
+.objective-kicker {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.18em;
+  color: var(--lava-glow);
+  margin-bottom: 0.15rem;
+}
+
+.objective-text {
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1.35;
+  margin-bottom: 0.3rem;
+}
+
+.objective-progress {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--sun-gold);
+}
+
+.stage-objective.is-complete {
+  border-left-color: #66e092;
+}
+
+.stage-objective.is-complete .objective-progress {
+  color: #8cffb8;
+}
+
+.tutorial-banner {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  max-width: min(680px, calc(100% - 2rem));
+  padding: 0.65rem 1.1rem;
+  background: rgba(18, 13, 14, 0.9);
+  border: 1px solid var(--border-brass-bright);
+  border-radius: 6px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 18px rgba(255, 195, 70, 0.18);
+  pointer-events: none;
+}
+
+.tutorial-badge {
+  padding: 0.16rem 0.45rem;
+  border-radius: 3px;
+  background: rgba(255, 175, 45, 0.18);
+  border: 1px solid var(--sun-gold);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--sun-gold);
+  white-space: nowrap;
+}
+
+.tutorial-text {
+  font-size: 0.84rem;
+  color: var(--sun-pale);
+  line-height: 1.4;
+}
+
+/* Victory / Level Complete Panel */
+.victory-panel {
+  max-width: 430px;
+  text-align: center;
+}
+
+.victory-title {
+  color: #ffe38a;
+  text-shadow: 0 0 20px rgba(255, 212, 94, 0.55);
+}
+
+.victory-subtitle {
+  color: var(--sun-pale);
+  font-size: 0.95rem;
+  margin-top: 0.4rem;
+}
+
+.victory-time {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin: 0.45rem 0 1.4rem;
 }
 
 /* Bottom Status Strip */
