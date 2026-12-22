@@ -294,65 +294,84 @@ const LEVELS = [
   {
     id: 5,
     code: "CHAMBER V",
-    name: "Solar Zenith",
-    subtitle: "Masterwork four-mirror foundry array",
+    name: "THE GRAND CRUCIBLE",
+    subtitle: "Six reflectors, five receivers & master gear array",
+    objective: "Align the Grand Gear Array (S3 & S4), unlock all crucibles, and awaken R1–R5",
     difficulty: "Grandmaster",
+    isFinalLevel: true,
     lavaChannels: [
-      { x1: 0.10, y1: 0.14, x2: 0.90, y2: 0.14, width: 20 },
-      { x1: 0.10, y1: 0.86, x2: 0.90, y2: 0.86, width: 20 },
-      { x1: 0.50, y1: 0.14, x2: 0.50, y2: 0.86, width: 18 },
+      { x1: 0.08, y1: 0.10, x2: 0.92, y2: 0.10, width: 18 },
+      { x1: 0.08, y1: 0.90, x2: 0.92, y2: 0.90, width: 18 },
+      { x1: 0.18, y1: 0.10, x2: 0.18, y2: 0.90, width: 16 },
+      { x1: 0.52, y1: 0.10, x2: 0.52, y2: 0.90, width: 18 },
     ],
     slagAreas: [
-      { x: 0.42, y: 0.26, rx: 0.05, ry: 0.04, rot: 0.2 },
-      { x: 0.58, y: 0.74, rx: 0.05, ry: 0.04, rot: -0.2 },
+      { x: 0.42, y: 0.18, rx: 0.05, ry: 0.038, rot: 0.2 },
+      { x: 0.62, y: 0.84, rx: 0.055, ry: 0.038, rot: -0.2 },
     ],
     slagHazards: [
-      { id: "H1", x: 0.38, y: 0.34, rx: 0.048, ry: 0.048, cycle: 8.5, offset: 0 },
-      { id: "H2", x: 0.62, y: 0.66, rx: 0.048, ry: 0.048, cycle: 8.5, offset: 2.8 },
-      { id: "H3", x: 0.50, y: 0.32, rx: 0.045, ry: 0.045, cycle: 8.5, offset: 5.6 },
+      { id: "H1", x: 0.42, y: 0.78, rx: 0.044, ry: 0.044, cycle: 10.5, offset: 0 },
+      { id: "H2", x: 0.70, y: 0.42, rx: 0.044, ry: 0.044, cycle: 10.5, offset: 3.5 },
+      { id: "H3", x: 0.88, y: 0.66, rx: 0.044, ry: 0.044, cycle: 10.5, offset: 7.0 },
     ],
     platforms: [
-      { x: 0.15, y: 0.24, w: 0.14, h: 0.52 },
-      { x: 0.70, y: 0.22, w: 0.22, h: 0.56 },
+      { x: 0.06, y: 0.13, w: 0.29, h: 0.15 },
+      { x: 0.24, y: 0.30, w: 0.12, h: 0.54 },
+      { x: 0.46, y: 0.40, w: 0.12, h: 0.16 },
+      { x: 0.46, y: 0.70, w: 0.30, h: 0.16 },
+      { x: 0.64, y: 0.13, w: 0.30, h: 0.15 },
+      { x: 0.82, y: 0.44, w: 0.12, h: 0.42 },
     ],
     pipes: [
-      { points: [[0.04, 0.22], [0.04, 0.78]], radius: 9, valves: [{ x: 0.04, y: 0.36 }, { x: 0.04, y: 0.64 }] },
-      { points: [[0.96, 0.22], [0.96, 0.78]], radius: 9, valves: [{ x: 0.96, y: 0.50 }] },
+      { points: [[0.04, 0.28], [0.04, 0.82], [0.16, 0.82]], radius: 8, valves: [{ x: 0.04, y: 0.52 }] },
+      { points: [[0.96, 0.24], [0.96, 0.82]], radius: 8, valves: [{ x: 0.96, y: 0.54 }] },
     ],
     furnaces: [
-      { x: 0.50, y: 0.10, scale: 0.88 },
-      { x: 0.50, y: 0.90, scale: 0.88 },
+      { x: 0.10, y: 0.48, scale: 0.95 },
+      { x: 0.52, y: 0.14, scale: 0.95 },
+      { x: 0.52, y: 0.86, scale: 0.95 },
+      { x: 0.94, y: 0.14, scale: 0.85 },
     ],
     machinery: [
-      { x: 0.36, y: 0.26, r: 24, teeth: 10, speed: 0.5 },
-      { x: 0.64, y: 0.74, r: 24, teeth: 10, speed: -0.5 },
+      { x: 0.40, y: 0.30, r: 28, teeth: 12, speed: 0.48 },
+      { x: 0.46, y: 0.36, r: 19, teeth: 8, speed: -0.72 },
+      { x: 0.78, y: 0.34, r: 24, teeth: 10, speed: 0.55 },
+      { x: 0.62, y: 0.62, r: 22, teeth: 10, speed: -0.5 },
     ],
     braziers: [
-      { x: 0.09, y: 0.36 },
-      { x: 0.09, y: 0.64 },
-      { x: 0.92, y: 0.50 },
+      { x: 0.14, y: 0.34 },
+      { x: 0.14, y: 0.62 },
+      { x: 0.42, y: 0.48 },
+      { x: 0.62, y: 0.48 },
     ],
-    emitter: { x: 0.12, y: 0.50, angle: 0 },
+    emitter: { x: 0.10, y: 0.20, angle: 0 },
     receivers: [
-      { id: "R1", x: 0.88, y: 0.30, radius: 24, locked: true },
-      { id: "R2", x: 0.88, y: 0.70, radius: 24, locked: true },
+      { id: "R1", x: 0.30, y: 0.38, radius: 21, locked: false },
+      { id: "R2", x: 0.52, y: 0.78, radius: 21, locked: true },
+      { id: "R3", x: 0.70, y: 0.58, radius: 21, locked: false },
+      { id: "R4", x: 0.88, y: 0.52, radius: 21, locked: true },
+      { id: "R5", x: 0.52, y: 0.48, radius: 27, locked: true },
     ],
     obstacles: [
-      { id: "B1", x: 0.33, y: 0.42, w: 0.05, h: 0.16, retracted: false },
-      { id: "B2", x: 0.65, y: 0.42, w: 0.05, h: 0.16, retracted: false },
+      { id: "B1", x: 0.25, y: 0.54, w: 0.10, h: 0.04, retracted: false },
+      { id: "B2", x: 0.83, y: 0.36, w: 0.10, h: 0.04, retracted: false },
+      { id: "B3", x: 0.48, y: 0.22, w: 0.04, h: 0.14, retracted: false },
     ],
     switches: [
-      { id: "S1", type: "lever", x: 0.28, y: 0.20, active: false, targetId: "B1", label: "West Gate" },
-      { id: "S2", type: "lever", x: 0.72, y: 0.80, active: false, targetId: "B2", label: "East Gate" },
-      { id: "S3", type: "gear", x: 0.18, y: 0.80, active: false, targetReflectors: ["M1", "M2"], label: "West Array +45°" },
-      { id: "S4", type: "gear", x: 0.82, y: 0.20, active: false, targetReflectors: ["M3", "M4"], label: "East Array +45°" },
-      { id: "S5", type: "plate", x: 0.50, y: 0.50, active: false, unlockReceivers: ["R1", "R2"], label: "Unlock Crucibles" },
+      { id: "S1", type: "lever", x: 0.18, y: 0.54, active: false, targetId: "B1", label: "West Gate" },
+      { id: "S2", type: "lever", x: 0.78, y: 0.36, active: false, targetId: "B2", label: "East Gate" },
+      { id: "S3", type: "gear", x: 0.14, y: 0.74, active: false, targetReflectors: ["M1", "M3"], label: "Rotate M1/M3 +45°" },
+      { id: "S4", type: "gear", x: 0.58, y: 0.30, active: false, targetReflectors: ["M3", "M5"], label: "Rotate M3/M5 +45°" },
+      { id: "S5", type: "plate", x: 0.70, y: 0.78, active: false, unlockReceivers: ["R2"], label: "Unlock R2" },
+      { id: "S6", type: "plate", x: 0.88, y: 0.80, active: false, unlockReceivers: ["R4", "R5"], label: "Unlock R4 & Core" },
     ],
     reflectors: [
-      { id: "M1", x: 0.22, y: 0.32, angle: 0.75, radius: 30, movable: true },
-      { id: "M2", x: 0.22, y: 0.68, angle: -0.75, radius: 30, movable: true },
-      { id: "M3", x: 0.76, y: 0.32, angle: 2.35, radius: 30, movable: true },
-      { id: "M4", x: 0.76, y: 0.68, angle: -2.35, radius: 30, movable: true },
+      { id: "M1", x: 0.30, y: 0.20, angle: Math.PI * 0.5, radius: 29, movable: false },
+      { id: "M2", x: 0.16, y: 0.78, angle: -Math.PI * 0.25, radius: 29, movable: true },
+      { id: "M3", x: 0.70, y: 0.20, angle: -Math.PI * 0.25, radius: 29, movable: false },
+      { id: "M4", x: 0.60, y: 0.64, angle: -Math.PI * 0.75, radius: 29, movable: true },
+      { id: "M5", x: 0.88, y: 0.20, angle: Math.PI * 0.5, radius: 29, movable: false },
+      { id: "M6", x: 0.78, y: 0.66, angle: -2.42, radius: 29, movable: true },
     ],
   },
 ];
@@ -2433,6 +2452,7 @@ class GameEngine {
       name: blueprint.name,
       objective: blueprint.objective || "Energize all Solar Crucibles",
       tutorial: Boolean(blueprint.tutorial),
+      isFinalLevel: Boolean(blueprint.isFinalLevel),
       lavaChannels: (blueprint.lavaChannels || []).map((c) => ({ ...c })),
       slagAreas: (blueprint.slagAreas || []).map((s) => ({ ...s })),
       slagHazards: (blueprint.slagHazards || []).map((h) => ({
@@ -2970,10 +2990,27 @@ class GameEngine {
   _completeLevel() {
     if (this.levelCompleted) return;
     this.levelCompleted = true;
-    this.ui.victoryChamberName.textContent = `${this.scene.code} — ${this.scene.name}`;
+
+    const isFinale = Boolean(this.scene?.isFinalLevel);
+    this.ui.overlayVictory.classList.toggle("is-finale", isFinale);
+
+    const kickerEl = this.ui.overlayVictory.querySelector(".panel-kicker");
+    const titleEl = this.ui.overlayVictory.querySelector(".victory-title");
+
+    if (isFinale) {
+      kickerEl.textContent = "MASTER ARTIFICER • ALL CHAMBERS CONQUERED";
+      titleEl.textContent = "THE GRAND CRUCIBLE AWAKENED";
+      this.ui.victoryChamberName.textContent =
+        "All five solar crucibles blaze in unison. The Great Foundry is restored!";
+      this.ui.btnNextLevel.textContent = "Play Again from Chamber I";
+    } else {
+      kickerEl.textContent = "SOLAR CRUCIBLE AWAKENED";
+      titleEl.textContent = "CHAMBER COMPLETE";
+      this.ui.victoryChamberName.textContent = `${this.scene.code} — ${this.scene.name}`;
+      this.ui.btnNextLevel.textContent = "Next Chamber";
+    }
+
     this.ui.victoryTime.textContent = `Completion Time: ${this.levelElapsed.toFixed(1)}s`;
-    const hasNext = this.currentLevelIndex < LEVELS.length - 1;
-    this.ui.btnNextLevel.textContent = hasNext ? "Next Chamber" : "Play Again from Chamber I";
     this.setState(GameState.LEVEL_COMPLETE);
   }
 
