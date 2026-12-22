@@ -79,7 +79,10 @@ const LEVELS = [
     emitter: { x: 0.12, y: 0.50, angle: 0 },
     receivers: [{ id: "R1", x: 0.82, y: 0.24, radius: 26 }],
     obstacles: [{ id: "B1", x: 0.48, y: 0.22, w: 0.06, h: 0.18, retracted: false }],
-    switches: [{ id: "S1", x: 0.24, y: 0.28, active: false, targetId: "B1", label: "Baffle Gate" }],
+    switches: [
+      { id: "S1", x: 0.24, y: 0.28, active: false, targetId: "B1", label: "Baffle Gate" },
+      { id: "S2", x: 0.24, y: 0.68, active: false, targetReflectors: ["M1"], label: "Mirror M1 +45°" },
+    ],
     reflectors: [
       { id: "M1", x: 0.50, y: 0.50, angle: -2.65, radius: 34, movable: true },
     ],
@@ -120,7 +123,10 @@ const LEVELS = [
     emitter: { x: 0.12, y: 0.26, angle: 0.15 },
     receivers: [{ id: "R1", x: 0.86, y: 0.72, radius: 26 }],
     obstacles: [{ id: "B1", x: 0.30, y: 0.56, w: 0.08, h: 0.14, retracted: false }],
-    switches: [{ id: "S1", x: 0.18, y: 0.62, active: false, targetId: "B1", label: "Trench Baffle" }],
+    switches: [
+      { id: "S1", x: 0.18, y: 0.62, active: false, targetId: "B1", label: "Trench Baffle" },
+      { id: "S2", x: 0.62, y: 0.24, active: false, targetReflectors: ["M1", "M2"], label: "Mirrors M1/M2 +45°" },
+    ],
     reflectors: [
       { id: "M1", x: 0.32, y: 0.28, angle: Math.PI / 3, radius: 34, movable: true },
       { id: "M2", x: 0.70, y: 0.70, angle: -Math.PI / 3, radius: 34, movable: true },
@@ -169,7 +175,10 @@ const LEVELS = [
     obstacles: [
       { id: "B1", x: 0.45, y: 0.36, w: 0.06, h: 0.28, retracted: false },
     ],
-    switches: [{ id: "S1", x: 0.26, y: 0.66, active: false, targetId: "B1", label: "Center Gate" }],
+    switches: [
+      { id: "S1", x: 0.26, y: 0.66, active: false, targetId: "B1", label: "Center Gate" },
+      { id: "S2", x: 0.26, y: 0.26, active: false, targetReflectors: ["M1", "M3"], label: "Mirrors M1/M3 +45°" },
+    ],
     reflectors: [
       { id: "M1", x: 0.30, y: 0.36, angle: 0.6, radius: 32, movable: true },
       { id: "M2", x: 0.64, y: 0.64, angle: -0.5, radius: 32, movable: true },
@@ -216,7 +225,10 @@ const LEVELS = [
     obstacles: [
       { id: "B1", x: 0.44, y: 0.44, w: 0.12, h: 0.12, retracted: false },
     ],
-    switches: [{ id: "S1", x: 0.74, y: 0.72, active: false, targetId: "B1", label: "Crown Core" }],
+    switches: [
+      { id: "S1", x: 0.74, y: 0.72, active: false, targetId: "B1", label: "Crown Core" },
+      { id: "S2", x: 0.26, y: 0.22, active: false, targetReflectors: ["M1", "M2", "M3"], label: "Crown Array +45°" },
+    ],
     reflectors: [
       { id: "M1", x: 0.24, y: 0.40, angle: 0.4, radius: 32, movable: true },
       { id: "M2", x: 0.76, y: 0.40, angle: 2.7, radius: 32, movable: true },
@@ -271,6 +283,8 @@ const LEVELS = [
     switches: [
       { id: "S1", x: 0.28, y: 0.20, active: false, targetId: "B1", label: "West Gate" },
       { id: "S2", x: 0.72, y: 0.80, active: false, targetId: "B2", label: "East Gate" },
+      { id: "S3", x: 0.18, y: 0.80, active: false, targetReflectors: ["M1", "M2"], label: "West Array +45°" },
+      { id: "S4", x: 0.82, y: 0.20, active: false, targetReflectors: ["M3", "M4"], label: "East Array +45°" },
     ],
     reflectors: [
       { id: "M1", x: 0.22, y: 0.32, angle: 0.75, radius: 30, movable: true },
@@ -676,6 +690,7 @@ class FoundryRenderer {
       this.drawSwitches(
         scene.switches || [],
         scene.obstacles || [],
+        scene.reflectors || [],
         scene.selectedSwitchId,
         scene.hoveredSwitchId,
         timeSec,
@@ -1221,7 +1236,7 @@ class FoundryRenderer {
     }
   }
 
-  drawSwitches(switches, obstacles, selectedId, hoveredId, timeSec, width, height) {
+  drawSwitches(switches, obstacles, reflectors, selectedId, hoveredId, timeSec, width, height) {
     const ctx = this.ctx;
     for (const sw of switches) {
       const sx = sw.x * width;
@@ -1229,7 +1244,7 @@ class FoundryRenderer {
       const isSelected = sw.id === selectedId;
       const isHovered = sw.id === hoveredId;
 
-      // Conduit line to linked target when hovered, selected, or active
+      // Conduit line to linked baffle target
       if (sw.targetId && (isSelected || isHovered || sw.active)) {
         const target = obstacles.find((o) => o.id === sw.targetId);
         if (target) {
@@ -1245,6 +1260,28 @@ class FoundryRenderer {
           ctx.beginPath();
           ctx.moveTo(sx, sy);
           ctx.lineTo(tx, ty);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Conduit lines to linked 45-degree mirror targets
+      if (sw.targetReflectors?.length && (isSelected || isHovered || sw.active)) {
+        for (const refId of sw.targetReflectors) {
+          const ref = reflectors.find((r) => r.id === refId);
+          if (!ref) continue;
+          const rx = ref.x * width;
+          const ry = ref.y * height;
+          ctx.save();
+          ctx.strokeStyle = ref.isRotating
+            ? "rgba(255, 224, 110, 0.78)"
+            : "rgba(255, 190, 82, 0.38)";
+          ctx.lineWidth = ref.isRotating ? 2.2 : 1.5;
+          ctx.setLineDash([6, 6]);
+          ctx.lineDashOffset = -timeSec * 28;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(rx, ry);
           ctx.stroke();
           ctx.restore();
         }
@@ -1537,6 +1574,15 @@ class FoundryRenderer {
         ctx.beginPath();
         ctx.moveTo(Math.cos(a) * (ref.radius - 2), Math.sin(a) * (ref.radius - 2));
         ctx.lineTo(Math.cos(a) * (ref.radius + 4), Math.sin(a) * (ref.radius + 4));
+        ctx.stroke();
+      }
+
+      // Rotation sweep arc while animating 45-degree step
+      if (ref.isRotating && typeof ref.targetAngle === "number") {
+        ctx.strokeStyle = "rgba(255, 224, 110, 0.85)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, ref.radius + 15, ref.angle, ref.targetAngle, ref.targetAngle < ref.angle);
         ctx.stroke();
       }
 
@@ -2038,7 +2084,11 @@ class GameEngine {
       receivers: blueprint.receivers.map((r) => ({ ...r, energized: false, charge: 0 })),
       obstacles: blueprint.obstacles.map((o) => ({ ...o })),
       switches: (blueprint.switches || []).map((s) => ({ ...s })),
-      reflectors: blueprint.reflectors.map((m) => ({ ...m })),
+      reflectors: blueprint.reflectors.map((m) => ({
+        ...m,
+        targetAngle: m.angle,
+        isRotating: false,
+      })),
       selectedReflectorId: blueprint.reflectors[0]?.id ?? null,
       hoveredReflectorId: null,
       selectedSwitchId: null,
@@ -2102,8 +2152,9 @@ class GameEngine {
     } else if (selectedSw) {
       this.ui.hudSelectedValue.textContent = `${selectedSw.id} (${selectedSw.active ? "ON" : "OFF"})`;
       this.ui.hudAngleValue.textContent = "—";
-      this.ui.statusHint.textContent =
-        `Switch ${selectedSw.id} (${selectedSw.label}): Click or press Space/F to toggle ${selectedSw.active ? "OFF" : "ON"}`;
+      this.ui.statusHint.textContent = selectedSw.targetReflectors?.length
+        ? `Switch ${selectedSw.id} (${selectedSw.label}): Click or press Space/F to rotate connected mirrors +45°`
+        : `Switch ${selectedSw.id} (${selectedSw.label}): Click or press Space/F to toggle ${selectedSw.active ? "OFF" : "ON"}`;
     } else {
       this.ui.hudSelectedValue.textContent = "None";
       this.ui.hudAngleValue.textContent = "—";
@@ -2146,12 +2197,25 @@ class GameEngine {
   _toggleSwitch(sw) {
     if (!sw || !this.scene) return;
     sw.active = !sw.active;
+
     if (sw.targetId) {
       const target = this.scene.obstacles.find((o) => o.id === sw.targetId);
       if (target) {
         target.retracted = sw.active;
       }
     }
+
+    if (sw.targetReflectors?.length) {
+      const step45 = Math.PI / 4;
+      for (const refId of sw.targetReflectors) {
+        const ref = this.scene.reflectors.find((r) => r.id === refId);
+        if (ref) {
+          ref.targetAngle = (typeof ref.targetAngle === "number" ? ref.targetAngle : ref.angle) + step45;
+          ref.isRotating = true;
+        }
+      }
+    }
+
     this._syncHUD();
   }
 
@@ -2238,6 +2302,8 @@ class GameEngine {
       if (ref) {
         if (this.dragMode === "rotate") {
           ref.angle = Math.atan2(y - ref.y * this.height, x - ref.x * this.width);
+          ref.targetAngle = ref.angle;
+          ref.isRotating = false;
           this._syncHUD();
         } else if (ref.movable) {
           const nx = (x - this.dragOffset.x) / this.width;
@@ -2328,6 +2394,8 @@ class GameEngine {
     if (!selected) return;
     const step = this.input.isKeyHeld("shift") ? 0.03 : 0.1;
     selected.angle += delta * step;
+    selected.targetAngle = selected.angle;
+    selected.isRotating = false;
     this._syncHUD();
   }
 
@@ -2362,10 +2430,14 @@ class GameEngine {
 
     if (this.input.isKeyHeld("q") || this.input.isKeyHeld("[")) {
       selected.angle -= rotSpeed;
+      selected.targetAngle = selected.angle;
+      selected.isRotating = false;
       changed = true;
     }
     if (this.input.isKeyHeld("e") || this.input.isKeyHeld("]")) {
       selected.angle += rotSpeed;
+      selected.targetAngle = selected.angle;
+      selected.isRotating = false;
       changed = true;
     }
 
@@ -2390,6 +2462,25 @@ class GameEngine {
 
     this._updateControls(dt);
     if (this.scene) {
+      let anyRotating = false;
+      for (const ref of this.scene.reflectors) {
+        if (typeof ref.targetAngle === "number" && ref.angle !== ref.targetAngle) {
+          const diff = ref.targetAngle - ref.angle;
+          if (Math.abs(diff) > 0.002) {
+            ref.angle += diff * Math.min(1, dt * 12);
+            ref.isRotating = true;
+            anyRotating = true;
+          } else {
+            ref.angle = ref.targetAngle;
+            ref.isRotating = false;
+            anyRotating = true;
+          }
+        }
+      }
+      if (anyRotating) {
+        this._syncHUD();
+      }
+
       this.catoptric.trace(this.scene, this.width, this.height);
       for (const rec of this.scene.receivers) {
         const target = rec.energized ? 1 : 0;
