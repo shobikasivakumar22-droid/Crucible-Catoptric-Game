@@ -25,9 +25,18 @@
       </div>
 
       <div class="hud-telemetry">
+        <div class="telemetry-chip telemetry-chip--receivers">
+          <span class="chip-label">CRUCIBLES</span>
+          <span class="chip-value" id="hud-receivers-value">0 / 1</span>
+          <span class="receiver-pips" id="hud-receiver-pips" aria-hidden="true"></span>
+        </div>
         <div class="telemetry-chip">
-          <span class="chip-label">STATE</span>
-          <span class="chip-value" id="hud-state-value">MENU</span>
+          <span class="chip-label">TIME</span>
+          <span class="chip-value" id="hud-timer-value">00:00</span>
+        </div>
+        <div class="telemetry-chip">
+          <span class="chip-label">MOVES</span>
+          <span class="chip-value" id="hud-moves-value">0</span>
         </div>
         <div class="telemetry-chip">
           <span class="chip-label">SELECTED</span>
@@ -40,11 +49,17 @@
       </div>
 
       <div class="hud-actions">
+        <button class="btn btn-ghost btn-icon-only" id="btn-sound" type="button" title="Toggle Sound">
+          🔊
+        </button>
+        <button class="btn btn-ghost" id="btn-hud-howto" type="button" title="Instructions">
+          Guide
+        </button>
         <button class="btn btn-ghost" id="btn-levels" type="button" title="Select Chamber">
           Chambers
         </button>
-        <button class="btn btn-ghost" id="btn-reset" type="button" title="Reset Chamber (R)">
-          Reset
+        <button class="btn btn-ghost" id="btn-reset" type="button" title="Restart Chamber (R)">
+          Restart
         </button>
         <button class="btn btn-brass" id="btn-pause" type="button" title="Pause / Resume (Esc)">
           Pause
@@ -60,6 +75,9 @@
       <aside class="stage-objective" id="stage-objective" aria-live="polite">
         <span class="objective-kicker">OBJECTIVE</span>
         <p class="objective-text" id="objective-text">Direct sunlight onto the Solar Crucible</p>
+        <div class="objective-meter" aria-hidden="true">
+          <div class="objective-meter-fill" id="objective-meter-fill"></div>
+        </div>
         <span class="objective-progress" id="objective-progress">0 / 1 RECEIVERS</span>
       </aside>
 
@@ -301,7 +319,7 @@
       <span class="status-hint" id="status-hint">
         Click a parabolic reflector to select. Drag to move, Q/E or Scroll to rotate.
       </span>
-      <span class="status-phase">PHASE 14 &bull; LEVEL SELECTION &amp; PROGRESSION</span>
+      <span class="status-phase">PHASE 15 &bull; PROFESSIONAL GAME HUD</span>
     </footer>
   </div>
 

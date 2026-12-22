@@ -2281,6 +2281,71 @@ function getLevelIconSVG(levelId) {
 }
 
 /* --------------------------------------------------------------------------
+   5C. Synthesized Steampunk Sound Engine (Web Audio API)
+   -------------------------------------------------------------------------- */
+class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+  }
+
+  _ensureContext() {
+    if (this.muted) return null;
+    if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === "suspended") {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  }
+
+  toggleMute() {
+    this.muted = !this.muted;
+    return this.muted;
+  }
+
+  _tone(freq, duration, type = "sine", gainVal = 0.08, delay = 0) {
+    const ctx = this._ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(gainVal, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration);
+  }
+
+  playSwitch() {
+    this._tone(220, 0.07, "triangle", 0.09, 0);
+    this._tone(340, 0.06, "square", 0.04, 0.03);
+  }
+
+  playGear() {
+    this._tone(140, 0.11, "sawtooth", 0.06, 0);
+    this._tone(195, 0.09, "triangle", 0.07, 0.05);
+  }
+
+  playChime() {
+    this._tone(587.33, 0.28, "sine", 0.08, 0);
+    this._tone(880, 0.34, "triangle", 0.05, 0.06);
+  }
+
+  playVictory() {
+    this._tone(440, 0.28, "triangle", 0.08, 0);
+    this._tone(554.37, 0.28, "triangle", 0.08, 0.1);
+    this._tone(659.25, 0.36, "triangle", 0.09, 0.2);
+    this._tone(880, 0.55, "sine", 0.1, 0.32);
+  }
+}
+
+/* --------------------------------------------------------------------------
    6. Game Engine & State Management
    -------------------------------------------------------------------------- */
 class GameEngine {
@@ -2291,6 +2356,7 @@ class GameEngine {
 
     this.renderer = new FoundryRenderer(this.ctx);
     this.catoptric = new CatoptricEngine(12);
+    this.sound = new SoundEngine();
     this.menuBackdrop = new MenuBackdropRenderer(document.getElementById("menu-canvas"));
     this.particles = new ParticleSystem(45);
 
@@ -2315,6 +2381,7 @@ class GameEngine {
     this.lastTime = 0;
     this.elapsedTime = 0;
     this.levelElapsed = 0;
+    this.moves = 0;
     this.levelCompleted = false;
     this.progress = this._loadProgress();
 
@@ -2350,9 +2417,13 @@ class GameEngine {
       levelsGrid: document.getElementById("levels-grid"),
       levelsSummary: document.getElementById("levels-summary"),
       hudLevelLabel: document.getElementById("hud-level-label"),
-      hudStateValue: document.getElementById("hud-state-value"),
+      hudReceiversValue: document.getElementById("hud-receivers-value"),
+      hudReceiverPips: document.getElementById("hud-receiver-pips"),
+      hudTimerValue: document.getElementById("hud-timer-value"),
+      hudMovesValue: document.getElementById("hud-moves-value"),
       hudSelectedValue: document.getElementById("hud-selected-value"),
       hudAngleValue: document.getElementById("hud-angle-value"),
+      btnSound: document.getElementById("btn-sound"),
       pauseChamberName: document.getElementById("pause-chamber-name"),
       victoryChamberName: document.getElementById("victory-chamber-name"),
       victoryStars: document.getElementById("victory-stars"),
@@ -2360,6 +2431,7 @@ class GameEngine {
       btnNextLevel: document.getElementById("btn-next-level"),
       stageObjective: document.getElementById("stage-objective"),
       objectiveText: document.getElementById("objective-text"),
+      objectiveMeterFill: document.getElementById("objective-meter-fill"),
       objectiveProgress: document.getElementById("objective-progress"),
       tutorialBanner: document.getElementById("tutorial-banner"),
       tutorialText: document.getElementById("tutorial-text"),
@@ -2522,6 +2594,14 @@ class GameEngine {
     document.getElementById("btn-how-to-play").addEventListener("click", () => {
       this._openMenuModal(this.ui.overlayHowTo);
     });
+    document.getElementById("btn-hud-howto").addEventListener("click", () => {
+      this._openMenuModal(this.ui.overlayHowTo);
+    });
+    document.getElementById("btn-sound").addEventListener("click", () => {
+      const muted = this.sound.toggleMute();
+      this.ui.btnSound.textContent = muted ? "🔇" : "🔊";
+      this.ui.btnSound.classList.toggle("is-muted", muted);
+    });
     document.getElementById("btn-close-howto").addEventListener("click", () => {
       this._closeMenuModals();
     });
@@ -2588,6 +2668,7 @@ class GameEngine {
     const blueprint = LEVELS[safeIndex];
 
     this.levelElapsed = 0;
+    this.moves = 0;
     this.levelCompleted = false;
 
     // Deep clone mutable chamber entities & foundry environment props
@@ -2696,8 +2777,9 @@ class GameEngine {
     if (!this.scene) return;
     this.ui.hudLevelLabel.textContent = `${this.scene.code}: ${this.scene.name}`;
     this.ui.pauseChamberName.textContent = `${this.scene.code} — ${this.scene.name}`;
-    this.ui.hudStateValue.textContent = this.state;
+    this.ui.hudMovesValue.textContent = String(this.moves);
     this.ui.objectiveText.textContent = this.scene.objective;
+    this._syncTimerHUD();
 
     const selected = this._getSelectedReflector();
     const selectedSw = this._getSelectedSwitch();
@@ -2754,8 +2836,20 @@ class GameEngine {
     return null;
   }
 
+  _syncTimerHUD() {
+    const totalSec = Math.floor(this.levelElapsed);
+    const mins = String(Math.floor(totalSec / 60)).padStart(2, "0");
+    const secs = String(totalSec % 60).padStart(2, "0");
+    this.ui.hudTimerValue.textContent = `${mins}:${secs}`;
+  }
+
   _toggleSwitch(sw, fromPlate = false) {
     if (!sw || !this.scene) return;
+    if (!fromPlate) {
+      this.moves += 1;
+      if (sw.type === "gear") this.sound.playGear();
+      else this.sound.playSwitch();
+    }
     this._applySwitchState(sw, !sw.active, !fromPlate);
   }
 
@@ -3019,6 +3113,10 @@ class GameEngine {
   }
 
   _handlePointerUp() {
+    if (this.draggingReflectorId) {
+      this.moves += 1;
+      this._syncHUD();
+    }
     this.draggingReflectorId = null;
     this.dragMode = null;
     if (this.state === GameState.PLAYING) {
@@ -3093,6 +3191,19 @@ class GameEngine {
     if (!this.scene) return;
     const total = this.scene.receivers.length;
     const litCount = this.scene.receivers.filter((r) => r.energized).length;
+    const avgCharge =
+      total > 0
+        ? this.scene.receivers.reduce((sum, r) => sum + (r.charge || 0), 0) / total
+        : 0;
+
+    this.ui.hudReceiversValue.textContent = `${litCount} / ${total}`;
+    this.ui.hudReceiverPips.innerHTML = this.scene.receivers
+      .map(
+        (r) =>
+          `<span class="receiver-pip ${r.energized ? "is-lit" : ""} ${r.locked ? "is-locked" : ""}"></span>`
+      )
+      .join("");
+    this.ui.objectiveMeterFill.style.width = `${Math.round(avgCharge * 100)}%`;
 
     this.ui.objectiveProgress.textContent = `${litCount} / ${total} RECEIVER${total === 1 ? "" : "S"}`;
     this.ui.stageObjective.classList.toggle("is-complete", total > 0 && litCount === total);
@@ -3139,6 +3250,7 @@ class GameEngine {
   _completeLevel() {
     if (this.levelCompleted) return;
     this.levelCompleted = true;
+    this.sound.playVictory();
 
     const levelId = this.scene.id;
     const stars = this._calculateStars(levelId, this.levelElapsed);
@@ -3193,6 +3305,7 @@ class GameEngine {
 
     if (this.state === GameState.PLAYING) {
       this.levelElapsed += dt;
+      this._syncTimerHUD();
     }
 
     if (!this.ui.overlayMenu.classList.contains("hidden")) {
@@ -3251,14 +3364,18 @@ class GameEngine {
         }
       }
 
+      const prevLit = this.scene.receivers.map((r) => r.energized);
       this.catoptric.trace(this.scene, this.width, this.height);
-      for (const rec of this.scene.receivers) {
+      this.scene.receivers.forEach((rec, idx) => {
+        if (!prevLit[idx] && rec.energized && this.state === GameState.PLAYING) {
+          this.sound.playChime();
+        }
         const lockTarget = rec.locked ? 1 : 0;
         rec.lockProgress += (lockTarget - rec.lockProgress) * Math.min(1, dt * 10);
         const target = rec.energized ? 1 : 0;
         const rate = rec.energized ? 6 : 1.4;
         rec.charge += (target - rec.charge) * Math.min(1, dt * rate);
-      }
+      });
 
       this._updateObjectiveAndTutorial();
 
