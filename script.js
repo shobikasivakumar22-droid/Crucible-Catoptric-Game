@@ -55,6 +55,9 @@ const LEVELS = [
       { x: 0.22, y: 0.80, rx: 0.07, ry: 0.04, rot: -0.2 },
       { x: 0.76, y: 0.82, rx: 0.08, ry: 0.045, rot: 0.15 },
     ],
+    slagHazards: [
+      { id: "H1", x: 0.66, y: 0.38, rx: 0.055, ry: 0.055, cycle: 11, offset: 1.5 },
+    ],
     platforms: [
       { x: 0.06, y: 0.36, w: 0.15, h: 0.28 },
       { x: 0.41, y: 0.43, w: 0.18, h: 0.22 },
@@ -99,6 +102,10 @@ const LEVELS = [
     slagAreas: [
       { x: 0.44, y: 0.22, rx: 0.05, ry: 0.06, rot: 0.3 },
       { x: 0.56, y: 0.76, rx: 0.055, ry: 0.065, rot: -0.25 },
+    ],
+    slagHazards: [
+      { id: "H1", x: 0.48, y: 0.48, rx: 0.055, ry: 0.055, cycle: 10, offset: 0 },
+      { id: "H2", x: 0.32, y: 0.42, rx: 0.048, ry: 0.048, cycle: 10, offset: 5 },
     ],
     platforms: [
       { x: 0.06, y: 0.16, w: 0.34, h: 0.24 },
@@ -146,6 +153,10 @@ const LEVELS = [
     slagAreas: [
       { x: 0.28, y: 0.22, rx: 0.06, ry: 0.04, rot: 0.1 },
       { x: 0.70, y: 0.78, rx: 0.07, ry: 0.04, rot: -0.15 },
+    ],
+    slagHazards: [
+      { id: "H1", x: 0.40, y: 0.34, rx: 0.05, ry: 0.05, cycle: 9.5, offset: 0 },
+      { id: "H2", x: 0.74, y: 0.48, rx: 0.05, ry: 0.05, cycle: 9.5, offset: 4.75 },
     ],
     platforms: [
       { x: 0.08, y: 0.38, w: 0.14, h: 0.24 },
@@ -200,6 +211,10 @@ const LEVELS = [
       { x: 0.18, y: 0.18, rx: 0.065, ry: 0.05, rot: 0.4 },
       { x: 0.82, y: 0.80, rx: 0.065, ry: 0.05, rot: -0.3 },
     ],
+    slagHazards: [
+      { id: "H1", x: 0.34, y: 0.54, rx: 0.052, ry: 0.052, cycle: 9, offset: 0 },
+      { id: "H2", x: 0.66, y: 0.54, rx: 0.052, ry: 0.052, cycle: 9, offset: 4.5 },
+    ],
     platforms: [
       { x: 0.17, y: 0.30, w: 0.14, h: 0.50 },
       { x: 0.69, y: 0.30, w: 0.14, h: 0.22 },
@@ -252,6 +267,11 @@ const LEVELS = [
     slagAreas: [
       { x: 0.42, y: 0.26, rx: 0.05, ry: 0.04, rot: 0.2 },
       { x: 0.58, y: 0.74, rx: 0.05, ry: 0.04, rot: -0.2 },
+    ],
+    slagHazards: [
+      { id: "H1", x: 0.38, y: 0.34, rx: 0.048, ry: 0.048, cycle: 8.5, offset: 0 },
+      { id: "H2", x: 0.62, y: 0.66, rx: 0.048, ry: 0.048, cycle: 8.5, offset: 2.8 },
+      { id: "H3", x: 0.50, y: 0.32, rx: 0.045, ry: 0.045, cycle: 8.5, offset: 5.6 },
     ],
     platforms: [
       { x: 0.15, y: 0.24, w: 0.14, h: 0.52 },
@@ -495,6 +515,23 @@ class CatoptricEngine {
         }
       }
 
+      // 1B. Check crusted cooling slag hazards (obstruct sunbeams when solidified)
+      for (const haz of scene.slagHazards || []) {
+        if (haz.state !== "CRUSTED" && haz.state !== "WARNING_MELT") continue;
+        const hit = this._intersectCircle(
+          ox,
+          oy,
+          dx,
+          dy,
+          haz.x * width,
+          haz.y * height,
+          Math.min(width, height) * (haz.rx || 0.05) * 0.92
+        );
+        if (hit && hit.t < closest.t) {
+          closest = { ...hit, type: "block" };
+        }
+      }
+
       // 2. Check solar receivers (locked receivers block light until unlocked)
       for (const rec of scene.receivers) {
         const hit = this._intersectCircle(
@@ -515,8 +552,9 @@ class CatoptricEngine {
         }
       }
 
-      // 3. Check parabolic reflectors
+      // 3. Check parabolic reflectors (skip if temporarily obstructed by slag crust)
       for (const ref of scene.reflectors) {
+        if (ref.obstructed) continue;
         const hit = this._intersectParabolicMirror(ox, oy, dx, dy, ref, width, height);
         if (hit && hit.t < closest.t) {
           closest = hit;
@@ -680,8 +718,9 @@ class FoundryRenderer {
     this.drawFoundryFloor(width, height, settings.glow);
 
     if (scene) {
-      // Layer 2: Sub-floor cooling slag & molten lava trenches
+      // Layer 2: Sub-floor cooling slag, dynamic slag hazards & molten lava trenches
       this.drawSlagAreas(scene.slagAreas || [], timeSec, width, height);
+      this.drawSlagHazards(scene.slagHazards || [], timeSec, width, height, settings.glow);
       this.drawLavaChannels(scene.lavaChannels || [], timeSec, width, height, settings.glow);
 
       // Layer 3: Industrial pipes & elevated metallic platforms
@@ -809,6 +848,118 @@ class FoundryRenderer {
       ctx.moveTo(-rx * 0.1, ry * 0.12);
       ctx.lineTo(rx * 0.12, ry * 0.52);
       ctx.stroke();
+
+      ctx.restore();
+    }
+  }
+
+  drawSlagHazards(hazards, timeSec, width, height, glowEnabled) {
+    if (!hazards.length) return;
+    const ctx = this.ctx;
+    const baseScale = Math.min(width, height);
+
+    for (const haz of hazards) {
+      const cx = haz.x * width;
+      const cy = haz.y * height;
+      const r = baseScale * (haz.rx || 0.05);
+      const state = haz.state || "MOLTEN";
+      const progress = haz.stateProgress || 0;
+      const pulse = 0.5 + Math.sin(timeSec * 8) * 0.5;
+
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      if (state === "MOLTEN" || state === "WARNING_CRUST") {
+        // Molten slag pool base
+        if (glowEnabled) {
+          const glow = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.45);
+          glow.addColorStop(0, "rgba(255, 100, 20, 0.35)");
+          glow.addColorStop(1, "rgba(255, 60, 0, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 1.45, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const poolGrad = ctx.createRadialGradient(0, 0, r * 0.1, 0, 0, r);
+        poolGrad.addColorStop(0, "#ffae38");
+        poolGrad.addColorStop(0.55, "#ff4800");
+        poolGrad.addColorStop(1, "#5c1400");
+        ctx.fillStyle = poolGrad;
+        ctx.strokeStyle = "#3a1a12";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        // Solidified Crusted Slag Spire/Dome (blocks sunbeams & jams mirrors)
+        ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+        ctx.beginPath();
+        ctx.arc(5, 6, r * 1.02, 0, Math.PI * 2);
+        ctx.fill();
+
+        const crustGrad = ctx.createRadialGradient(-r * 0.2, -r * 0.2, r * 0.1, 0, 0, r);
+        crustGrad.addColorStop(0, "#473b3a");
+        crustGrad.addColorStop(0.65, "#261f20");
+        crustGrad.addColorStop(1, "#141011");
+
+        ctx.fillStyle = crustGrad;
+        ctx.strokeStyle = state === "WARNING_MELT" ? "#ff9233" : "#6e5852";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        const spikes = 10;
+        for (let i = 0; i < spikes; i++) {
+          const a = (i / spikes) * Math.PI * 2;
+          const rad = r * (i % 2 === 0 ? 1.02 : 0.86);
+          if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Fissure cracks (brighten during WARNING_MELT)
+        ctx.strokeStyle =
+          state === "WARNING_MELT"
+            ? `rgba(255, 195, 80, ${0.55 + 0.45 * pulse})`
+            : "rgba(255, 90, 20, 0.45)";
+        ctx.lineWidth = state === "WARNING_MELT" ? 2.2 : 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.5, -r * 0.2);
+        ctx.lineTo(0, r * 0.1);
+        ctx.lineTo(r * 0.48, -r * 0.25);
+        ctx.moveTo(0, r * 0.1);
+        ctx.lineTo(-r * 0.1, r * 0.55);
+        ctx.stroke();
+      }
+
+      // Clear visual warning ring + countdown arc before state changes
+      if (state === "WARNING_CRUST" || state === "WARNING_MELT") {
+        const isCrusting = state === "WARNING_CRUST";
+        ctx.strokeStyle = isCrusting
+          ? `rgba(255, 90, 40, ${0.4 + 0.6 * pulse})`
+          : `rgba(255, 210, 80, ${0.4 + 0.6 * pulse})`;
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.arc(0, 0, r + 7, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Countdown progress arc
+        ctx.strokeStyle = isCrusting ? "#ff6a2b" : "#ffd45e";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, r + 11, -Math.PI / 2, -Math.PI / 2 + progress * Math.PI * 2);
+        ctx.stroke();
+
+        // Warning label
+        ctx.font = "700 9px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.fillStyle = isCrusting ? "#ff9b70" : "#ffe694";
+        ctx.fillText(isCrusting ? "COOLING!" : "MELTING!", 0, -r - 15);
+      }
 
       ctx.restore();
     }
@@ -1761,12 +1912,28 @@ class FoundryRenderer {
       }
 
       // Center pivot stud
-      ctx.fillStyle = isSelected ? THEME.sunGold : THEME.brassBright;
+      ctx.fillStyle = ref.obstructed ? "#ff5a26" : isSelected ? THEME.sunGold : THEME.brassBright;
       ctx.beginPath();
       ctx.arc(0, 0, 5, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.restore();
+
+      // Temporary obstruction indicator when jammed by cooling slag crust
+      if (ref.obstructed) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.strokeStyle = "#ff5a26";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, ref.radius + 6, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.font = "700 9px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ff8c5a";
+        ctx.fillText("JAMMED", 0, ref.radius + 19);
+        ctx.restore();
+      }
     }
   }
 
@@ -2195,6 +2362,11 @@ class GameEngine {
       name: blueprint.name,
       lavaChannels: (blueprint.lavaChannels || []).map((c) => ({ ...c })),
       slagAreas: (blueprint.slagAreas || []).map((s) => ({ ...s })),
+      slagHazards: (blueprint.slagHazards || []).map((h) => ({
+        ...h,
+        state: "MOLTEN",
+        stateProgress: 0,
+      })),
       platforms: (blueprint.platforms || []).map((p) => ({ ...p })),
       pipes: (blueprint.pipes || []).map((p) => ({
         ...p,
@@ -2375,6 +2547,54 @@ class GameEngine {
     }
 
     this._syncHUD();
+  }
+
+  _updateSlagHazards(timeSec) {
+    if (!this.scene) return;
+    const hazards = this.scene.slagHazards || [];
+    const baseScale = Math.min(this.width, this.height);
+
+    // Update each hazard's dynamic cycle:
+    // 0.00–0.35: MOLTEN
+    // 0.35–0.55: WARNING_CRUST (advance warning before solidifying)
+    // 0.55–0.82: CRUSTED (blocks sunbeams & jams overlapping reflectors)
+    // 0.82–1.00: WARNING_MELT (advance warning before melting back)
+    for (const haz of hazards) {
+      const cycle = haz.cycle || 10;
+      const t = ((timeSec + (haz.offset || 0)) % cycle) / cycle;
+
+      if (t < 0.35) {
+        haz.state = "MOLTEN";
+        haz.stateProgress = t / 0.35;
+      } else if (t < 0.55) {
+        haz.state = "WARNING_CRUST";
+        haz.stateProgress = (t - 0.35) / 0.2;
+      } else if (t < 0.82) {
+        haz.state = "CRUSTED";
+        haz.stateProgress = (t - 0.55) / 0.27;
+      } else {
+        haz.state = "WARNING_MELT";
+        haz.stateProgress = (t - 0.82) / 0.18;
+      }
+    }
+
+    // Check reflector obstruction against crusted hazards
+    for (const ref of this.scene.reflectors) {
+      const rx = ref.x * this.width;
+      const ry = ref.y * this.height;
+      let jammed = false;
+      for (const haz of hazards) {
+        if (haz.state !== "CRUSTED" && haz.state !== "WARNING_MELT") continue;
+        const hx = haz.x * this.width;
+        const hy = haz.y * this.height;
+        const hr = baseScale * (haz.rx || 0.05);
+        if (Math.hypot(rx - hx, ry - hy) <= hr + ref.radius * 0.45) {
+          jammed = true;
+          break;
+        }
+      }
+      ref.obstructed = jammed;
+    }
   }
 
   _updatePressurePlates() {
@@ -2635,7 +2855,8 @@ class GameEngine {
     }
 
     this._updateControls(dt);
-    if (this.scene) {
+    if (this.state === GameState.PLAYING && this.scene) {
+      this._updateSlagHazards(this.elapsedTime);
       this._updatePressurePlates();
 
       let anyRotating = false;
