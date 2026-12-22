@@ -220,56 +220,75 @@ const LEVELS = [
   {
     id: 4,
     code: "CHAMBER IV",
-    name: "Crucible Crown",
-    subtitle: "Cross-chamber solar convergence",
+    name: "FURNACE OF REFLECTIONS",
+    subtitle: "Four receivers, motorized mirror & triple slag hazards",
+    objective: "Route sunlight through all 4 Solar Crucibles (R1–R4) past active slag hazards",
     difficulty: "Artificer",
     lavaChannels: [
-      { x1: 0.24, y1: 0.12, x2: 0.76, y2: 0.88, width: 22 },
+      { x1: 0.08, y1: 0.10, x2: 0.92, y2: 0.10, width: 18 },
+      { x1: 0.08, y1: 0.90, x2: 0.92, y2: 0.90, width: 18 },
+      { x1: 0.48, y1: 0.10, x2: 0.48, y2: 0.90, width: 20 },
     ],
     slagAreas: [
-      { x: 0.18, y: 0.18, rx: 0.065, ry: 0.05, rot: 0.4 },
-      { x: 0.82, y: 0.80, rx: 0.065, ry: 0.05, rot: -0.3 },
+      { x: 0.16, y: 0.84, rx: 0.06, ry: 0.04, rot: 0.2 },
+      { x: 0.80, y: 0.84, rx: 0.06, ry: 0.04, rot: -0.2 },
     ],
     slagHazards: [
-      { id: "H1", x: 0.34, y: 0.54, rx: 0.052, ry: 0.052, cycle: 9, offset: 0 },
-      { id: "H2", x: 0.66, y: 0.54, rx: 0.052, ry: 0.052, cycle: 9, offset: 4.5 },
+      { id: "H1", x: 0.44, y: 0.78, rx: 0.046, ry: 0.046, cycle: 10, offset: 0 },
+      { id: "H2", x: 0.70, y: 0.32, rx: 0.046, ry: 0.046, cycle: 10, offset: 3.3 },
+      { id: "H3", x: 0.88, y: 0.46, rx: 0.046, ry: 0.046, cycle: 10, offset: 6.6 },
     ],
     platforms: [
-      { x: 0.17, y: 0.30, w: 0.14, h: 0.50 },
-      { x: 0.69, y: 0.30, w: 0.14, h: 0.22 },
-      { x: 0.42, y: 0.06, w: 0.16, h: 0.16 },
-      { x: 0.42, y: 0.76, w: 0.16, h: 0.18 },
+      { x: 0.06, y: 0.13, w: 0.30, h: 0.16 },
+      { x: 0.24, y: 0.34, w: 0.12, h: 0.50 },
+      { x: 0.50, y: 0.68, w: 0.26, h: 0.18 },
+      { x: 0.64, y: 0.13, w: 0.30, h: 0.16 },
+      { x: 0.82, y: 0.58, w: 0.12, h: 0.22 },
     ],
     pipes: [
-      { points: [[0.05, 0.20], [0.05, 0.80], [0.16, 0.80]], radius: 8, valves: [{ x: 0.05, y: 0.50 }] },
-      { points: [[0.95, 0.20], [0.95, 0.80], [0.84, 0.80]], radius: 8, valves: [{ x: 0.95, y: 0.50 }] },
+      { points: [[0.04, 0.28], [0.04, 0.78], [0.16, 0.78]], radius: 8, valves: [{ x: 0.04, y: 0.52 }] },
+      { points: [[0.96, 0.28], [0.96, 0.82], [0.84, 0.82]], radius: 8, valves: [{ x: 0.96, y: 0.55 }] },
     ],
     furnaces: [
-      { x: 0.12, y: 0.14, scale: 0.9 },
-      { x: 0.88, y: 0.14, scale: 0.9 },
+      { x: 0.12, y: 0.48, scale: 0.95 },
+      { x: 0.54, y: 0.14, scale: 0.92 },
+      { x: 0.54, y: 0.86, scale: 0.92 },
     ],
     machinery: [
-      { x: 0.50, y: 0.50, r: 34, teeth: 14, speed: 0.35 },
-      { x: 0.10, y: 0.86, r: 24, teeth: 10, speed: -0.55 },
+      { x: 0.42, y: 0.32, r: 26, teeth: 12, speed: 0.45 },
+      { x: 0.48, y: 0.38, r: 18, teeth: 8, speed: -0.68 },
+      { x: 0.78, y: 0.38, r: 24, teeth: 10, speed: 0.52 },
     ],
     braziers: [
-      { x: 0.36, y: 0.14 },
-      { x: 0.64, y: 0.86 },
+      { x: 0.18, y: 0.34 },
+      { x: 0.18, y: 0.62 },
+      { x: 0.94, y: 0.14 },
     ],
-    emitter: { x: 0.50, y: 0.14, angle: Math.PI / 2 },
-    receivers: [{ id: "R1", x: 0.50, y: 0.84, radius: 26, locked: true }],
+    emitter: { x: 0.10, y: 0.20, angle: 0 },
+    receivers: [
+      { id: "R1", x: 0.30, y: 0.42, radius: 22, locked: false },
+      { id: "R2", x: 0.54, y: 0.78, radius: 22, locked: true },
+      { id: "R3", x: 0.70, y: 0.44, radius: 22, locked: false },
+      { id: "R4", x: 0.88, y: 0.70, radius: 23, locked: true },
+    ],
     obstacles: [
-      { id: "B1", x: 0.44, y: 0.44, w: 0.12, h: 0.12, retracted: false },
+      { id: "B1", x: 0.25, y: 0.56, w: 0.10, h: 0.04, retracted: false },
+      { id: "B2", x: 0.65, y: 0.58, w: 0.10, h: 0.04, retracted: false },
+      { id: "B3", x: 0.46, y: 0.20, w: 0.04, h: 0.20, retracted: false },
     ],
     switches: [
-      { id: "S1", type: "lever", x: 0.74, y: 0.72, active: false, targetId: "B1", label: "Crown Core" },
-      { id: "S2", type: "gear", x: 0.26, y: 0.22, active: false, targetReflectors: ["M1", "M2", "M3"], label: "Crown Array +45°" },
-      { id: "S3", type: "plate", x: 0.76, y: 0.56, active: false, unlockReceivers: ["R1"], label: "Unlock R1" },
+      { id: "S1", type: "lever", x: 0.18, y: 0.52, active: false, targetId: "B1", label: "West Furnace Gate" },
+      { id: "S2", type: "gear", x: 0.18, y: 0.74, active: false, targetReflectors: ["M1", "M4"], label: "Rotate M1/M4 +45°" },
+      { id: "S3", type: "plate", x: 0.70, y: 0.78, active: false, unlockReceivers: ["R2"], label: "Unlock R2" },
+      { id: "S4", type: "lever", x: 0.60, y: 0.58, active: false, targetId: "B2", label: "East Furnace Gate" },
+      { id: "S5", type: "lever", x: 0.52, y: 0.46, active: false, unlockReceivers: ["R4"], label: "Unlock R4" },
     ],
     reflectors: [
-      { id: "M1", x: 0.24, y: 0.40, angle: 0.4, radius: 32, movable: true },
-      { id: "M2", x: 0.76, y: 0.40, angle: 2.7, radius: 32, movable: true },
-      { id: "M3", x: 0.24, y: 0.72, angle: -0.6, radius: 32, movable: true },
+      { id: "M1", x: 0.30, y: 0.20, angle: Math.PI * 0.5, radius: 30, movable: false },
+      { id: "M2", x: 0.16, y: 0.78, angle: -Math.PI * 0.25, radius: 30, movable: true },
+      { id: "M3", x: 0.58, y: 0.64, angle: -Math.PI * 0.75, radius: 30, movable: true },
+      { id: "M4", x: 0.70, y: 0.20, angle: 0, radius: 30, movable: false },
+      { id: "M5", x: 0.88, y: 0.20, angle: Math.PI * 0.75, radius: 30, movable: false, oscillateX: { amp: 0.014, speed: 0.85 } },
     ],
   },
   {
@@ -2452,6 +2471,8 @@ class GameEngine {
       })),
       reflectors: blueprint.reflectors.map((m) => ({
         ...m,
+        baseX: m.x,
+        baseY: m.y,
         targetAngle: m.angle,
         isRotating: false,
       })),
@@ -2980,6 +3001,15 @@ class GameEngine {
         const osc = this.scene.emitter.oscillateAngle;
         this.scene.emitter.angle =
           this.scene.emitter.baseAngle + Math.sin(this.elapsedTime * osc.speed) * osc.amp;
+      }
+
+      for (const ref of this.scene.reflectors) {
+        if (ref.oscillateX) {
+          ref.x = ref.baseX + Math.sin(this.elapsedTime * ref.oscillateX.speed) * ref.oscillateX.amp;
+        }
+        if (ref.oscillateY) {
+          ref.y = ref.baseY + Math.sin(this.elapsedTime * ref.oscillateY.speed) * ref.oscillateY.amp;
+        }
       }
 
       this._updateSlagHazards(this.elapsedTime);
