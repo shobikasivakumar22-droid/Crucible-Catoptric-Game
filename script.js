@@ -78,7 +78,8 @@ const LEVELS = [
     ],
     emitter: { x: 0.12, y: 0.50, angle: 0 },
     receivers: [{ id: "R1", x: 0.82, y: 0.24, radius: 26 }],
-    obstacles: [{ x: 0.48, y: 0.22, w: 0.06, h: 0.18 }],
+    obstacles: [{ id: "B1", x: 0.48, y: 0.22, w: 0.06, h: 0.18, retracted: false }],
+    switches: [{ id: "S1", x: 0.24, y: 0.28, active: false, targetId: "B1", label: "Baffle Gate" }],
     reflectors: [
       { id: "M1", x: 0.50, y: 0.54, angle: -Math.PI / 4, radius: 34, movable: true },
     ],
@@ -118,7 +119,8 @@ const LEVELS = [
     ],
     emitter: { x: 0.12, y: 0.26, angle: 0.15 },
     receivers: [{ id: "R1", x: 0.86, y: 0.72, radius: 26 }],
-    obstacles: [{ x: 0.30, y: 0.56, w: 0.08, h: 0.14 }],
+    obstacles: [{ id: "B1", x: 0.30, y: 0.56, w: 0.08, h: 0.14, retracted: false }],
+    switches: [{ id: "S1", x: 0.18, y: 0.62, active: false, targetId: "B1", label: "Trench Baffle" }],
     reflectors: [
       { id: "M1", x: 0.32, y: 0.28, angle: Math.PI / 3, radius: 34, movable: true },
       { id: "M2", x: 0.70, y: 0.70, angle: -Math.PI / 3, radius: 34, movable: true },
@@ -165,8 +167,9 @@ const LEVELS = [
       { id: "R2", x: 0.86, y: 0.66, radius: 24 },
     ],
     obstacles: [
-      { x: 0.45, y: 0.36, w: 0.06, h: 0.28 },
+      { id: "B1", x: 0.45, y: 0.36, w: 0.06, h: 0.28, retracted: false },
     ],
+    switches: [{ id: "S1", x: 0.26, y: 0.66, active: false, targetId: "B1", label: "Center Gate" }],
     reflectors: [
       { id: "M1", x: 0.30, y: 0.36, angle: 0.6, radius: 32, movable: true },
       { id: "M2", x: 0.64, y: 0.64, angle: -0.5, radius: 32, movable: true },
@@ -211,8 +214,9 @@ const LEVELS = [
     emitter: { x: 0.50, y: 0.14, angle: Math.PI / 2 },
     receivers: [{ id: "R1", x: 0.50, y: 0.84, radius: 26 }],
     obstacles: [
-      { x: 0.44, y: 0.44, w: 0.12, h: 0.12 },
+      { id: "B1", x: 0.44, y: 0.44, w: 0.12, h: 0.12, retracted: false },
     ],
+    switches: [{ id: "S1", x: 0.74, y: 0.72, active: false, targetId: "B1", label: "Crown Core" }],
     reflectors: [
       { id: "M1", x: 0.24, y: 0.40, angle: 0.4, radius: 32, movable: true },
       { id: "M2", x: 0.76, y: 0.40, angle: 2.7, radius: 32, movable: true },
@@ -261,8 +265,12 @@ const LEVELS = [
       { id: "R2", x: 0.88, y: 0.70, radius: 24 },
     ],
     obstacles: [
-      { x: 0.33, y: 0.42, w: 0.05, h: 0.16 },
-      { x: 0.65, y: 0.42, w: 0.05, h: 0.16 },
+      { id: "B1", x: 0.33, y: 0.42, w: 0.05, h: 0.16, retracted: false },
+      { id: "B2", x: 0.65, y: 0.42, w: 0.05, h: 0.16, retracted: false },
+    ],
+    switches: [
+      { id: "S1", x: 0.28, y: 0.20, active: false, targetId: "B1", label: "West Gate" },
+      { id: "S2", x: 0.72, y: 0.80, active: false, targetId: "B2", label: "East Gate" },
     ],
     reflectors: [
       { id: "M1", x: 0.22, y: 0.32, angle: 0.75, radius: 30, movable: true },
@@ -449,14 +457,24 @@ class FoundryRenderer {
       this.drawFurnaces(scene.furnaces || [], timeSec, width, height, settings.glow);
       this.drawBraziers(scene.braziers || [], timeSec, width, height, settings.glow);
 
-      // Layer 5: Foundry baffles, solar receivers, sun emitter & parabolic stations
+      // Layer 5: Foundry baffles, switches, solar receivers, sun emitter & parabolic stations
       this.drawObstacles(scene.obstacles || [], width, height);
+      this.drawSwitches(
+        scene.switches || [],
+        scene.obstacles || [],
+        scene.selectedSwitchId,
+        scene.hoveredSwitchId,
+        timeSec,
+        width,
+        height
+      );
       this.drawSunEmitter(scene.emitter, timeSec, width, height, settings.glow);
       this.drawReceivers(scene.receivers || [], timeSec, width, height, settings.glow);
       this.drawReflectors(
         scene.reflectors || [],
         scene.selectedReflectorId,
         scene.hoveredReflectorId,
+        timeSec,
         width,
         height
       );
@@ -943,6 +961,19 @@ class FoundryRenderer {
 
       ctx.save();
 
+      if (obs.retracted) {
+        // Recessed open gate slot
+        ctx.fillStyle = "rgba(10, 8, 8, 0.45)";
+        ctx.strokeStyle = "rgba(102, 224, 146, 0.35)";
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 5]);
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeRect(x, y, w, h);
+        ctx.setLineDash([]);
+        ctx.restore();
+        continue;
+      }
+
       // Drop shadow
       ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
       ctx.fillRect(x + 5, y + 6, w, h);
@@ -969,6 +1000,84 @@ class FoundryRenderer {
       ctx.moveTo(x, y + h - c); ctx.lineTo(x, y + h); ctx.lineTo(x + c, y + h);
       ctx.moveTo(x + w - c, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y + h - c);
       ctx.stroke();
+
+      ctx.restore();
+    }
+  }
+
+  drawSwitches(switches, obstacles, selectedId, hoveredId, timeSec, width, height) {
+    const ctx = this.ctx;
+    for (const sw of switches) {
+      const sx = sw.x * width;
+      const sy = sw.y * height;
+      const isSelected = sw.id === selectedId;
+      const isHovered = sw.id === hoveredId;
+
+      // Conduit line to linked target when hovered, selected, or active
+      if (sw.targetId && (isSelected || isHovered || sw.active)) {
+        const target = obstacles.find((o) => o.id === sw.targetId);
+        if (target) {
+          const tx = (target.x + target.w * 0.5) * width;
+          const ty = (target.y + target.h * 0.5) * height;
+          ctx.save();
+          ctx.strokeStyle = sw.active
+            ? "rgba(102, 224, 146, 0.45)"
+            : "rgba(255, 190, 82, 0.35)";
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([6, 6]);
+          ctx.lineDashOffset = -timeSec * 18;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(tx, ty);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      ctx.save();
+      ctx.translate(sx, sy);
+
+      if (isSelected || isHovered) {
+        ctx.strokeStyle = isSelected ? THEME.sunGold : "rgba(255, 212, 94, 0.55)";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.arc(0, 0, 23, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Brass switch housing
+      ctx.fillStyle = "#1b1413";
+      ctx.strokeStyle = sw.active ? "#66e092" : THEME.brassMid;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Status lamp
+      ctx.fillStyle = sw.active ? "#66e092" : "#ff5a26";
+      ctx.beginPath();
+      ctx.arc(0, -7, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Lever arm
+      const leverAngle = sw.active ? 0.55 : -0.55;
+      ctx.save();
+      ctx.rotate(leverAngle);
+      ctx.strokeStyle = THEME.brassBright;
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(0, 3);
+      ctx.lineTo(0, -13);
+      ctx.stroke();
+      ctx.fillStyle = sw.active ? "#9effc0" : THEME.sunGold;
+      ctx.beginPath();
+      ctx.arc(0, -13, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
 
       ctx.restore();
     }
@@ -1086,8 +1195,9 @@ class FoundryRenderer {
     }
   }
 
-  drawReflectors(reflectors, selectedId, hoveredId, width, height) {
+  drawReflectors(reflectors, selectedId, hoveredId, timeSec, width, height) {
     const ctx = this.ctx;
+    const pulse = 0.7 + Math.sin(timeSec * 4) * 0.3;
 
     for (const ref of reflectors) {
       const x = ref.x * width;
@@ -1100,7 +1210,7 @@ class FoundryRenderer {
 
       // Station turntable pedestal
       ctx.fillStyle = "rgba(18, 14, 14, 0.85)";
-      ctx.strokeStyle = "#4d3a24";
+      ctx.strokeStyle = isSelected ? THEME.brassBright : "#4d3a24";
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(0, 0, ref.radius + 4, 0, Math.PI * 2);
@@ -1120,11 +1230,13 @@ class FoundryRenderer {
 
       // Selection or hover halo
       if (isSelected || isHovered) {
-        ctx.strokeStyle = isSelected ? THEME.sunGold : "rgba(255, 212, 94, 0.5)";
-        ctx.lineWidth = isSelected ? 2.2 : 1.5;
+        ctx.strokeStyle = isSelected
+          ? `rgba(255, 212, 94, ${0.65 + 0.35 * pulse})`
+          : "rgba(255, 212, 94, 0.5)";
+        ctx.lineWidth = isSelected ? 2.4 : 1.5;
         ctx.setLineDash([5, 4]);
         ctx.beginPath();
-        ctx.arc(0, 0, ref.radius + 10, 0, Math.PI * 2);
+        ctx.arc(0, 0, ref.radius + 11, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
       }
@@ -1151,8 +1263,19 @@ class FoundryRenderer {
       ctx.lineWidth = 1.6;
       ctx.beginPath();
       ctx.moveTo(ref.radius - 8, 0);
-      ctx.lineTo(ref.radius + 12, 0);
+      ctx.lineTo(ref.radius + (isSelected ? 18 : 12), 0);
       ctx.stroke();
+
+      // Interactive rotation handle knob when selected
+      if (isSelected) {
+        ctx.fillStyle = THEME.sunGold;
+        ctx.strokeStyle = "#1b1206";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(ref.radius + 18, 0, 6.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
 
       // Center pivot stud
       ctx.fillStyle = isSelected ? THEME.sunGold : THEME.brassBright;
@@ -1202,14 +1325,12 @@ class MenuBackdropRenderer {
     this.canvas.height = Math.floor(this.height * this.dpr);
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     this.particles.seed(this.width, this.height);
-    this.menuBackdrop.resize();
   }
 
   setEmberMode(mode) {
     const target = mode === "off" ? 0 : mode === "low" ? 30 : 85;
     this.particles.maxCount = target;
     this.particles.seed(this.width, this.height);
-    this.menuBackdrop.resize();
   }
 
   render(dt, timeSec, settings) {
@@ -1420,6 +1541,7 @@ class GameEngine {
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     this.draggingReflectorId = null;
+    this.dragMode = null; // "move" | "rotate"
     this.dragOffset = { x: 0, y: 0 };
 
     this.lastTime = 0;
@@ -1430,7 +1552,7 @@ class GameEngine {
     this._bindUI();
 
     this.input = new InputManager(this.canvas, {
-      onKeyPress: (key) => this._handleKeyPress(key),
+      onKeyPress: (key, e) => this._handleKeyPress(key, e),
       onPointerMove: (x, y) => this._handlePointerMove(x, y),
       onPointerDown: (x, y) => this._handlePointerDown(x, y),
       onPointerUp: () => this._handlePointerUp(),
@@ -1601,9 +1723,12 @@ class GameEngine {
       emitter: { ...blueprint.emitter },
       receivers: blueprint.receivers.map((r) => ({ ...r })),
       obstacles: blueprint.obstacles.map((o) => ({ ...o })),
+      switches: (blueprint.switches || []).map((s) => ({ ...s })),
       reflectors: blueprint.reflectors.map((m) => ({ ...m })),
       selectedReflectorId: blueprint.reflectors[0]?.id ?? null,
       hoveredReflectorId: null,
+      selectedSwitchId: null,
+      hoveredSwitchId: null,
     };
 
     this._syncLevelCards();
@@ -1653,19 +1778,67 @@ class GameEngine {
     this.ui.hudStateValue.textContent = this.state;
 
     const selected = this._getSelectedReflector();
+    const selectedSw = this._getSelectedSwitch();
     if (selected) {
       this.ui.hudSelectedValue.textContent = selected.id;
       const deg = Math.round(((selected.angle * 180) / Math.PI) % 360);
       this.ui.hudAngleValue.textContent = `${deg < 0 ? deg + 360 : deg}°`;
+      this.ui.statusHint.textContent =
+        `Selected ${selected.id}: Drag body to move · Drag gold knob, Q/E or Wheel to rotate · Shift for precision · Space/F for switch`;
+    } else if (selectedSw) {
+      this.ui.hudSelectedValue.textContent = `${selectedSw.id} (${selectedSw.active ? "ON" : "OFF"})`;
+      this.ui.hudAngleValue.textContent = "—";
+      this.ui.statusHint.textContent =
+        `Switch ${selectedSw.id} (${selectedSw.label}): Click or press Space/F to toggle ${selectedSw.active ? "OFF" : "ON"}`;
     } else {
       this.ui.hudSelectedValue.textContent = "None";
       this.ui.hudAngleValue.textContent = "—";
+      this.ui.statusHint.textContent =
+        "Click a parabolic reflector or brass switch to interact · Tab to cycle · R to reset";
     }
   }
 
   _getSelectedReflector() {
     if (!this.scene || !this.scene.selectedReflectorId) return null;
     return this.scene.reflectors.find((r) => r.id === this.scene.selectedReflectorId) || null;
+  }
+
+  _getSelectedSwitch() {
+    if (!this.scene || !this.scene.selectedSwitchId) return null;
+    return (this.scene.switches || []).find((s) => s.id === this.scene.selectedSwitchId) || null;
+  }
+
+  _hitTestRotationHandle(px, py) {
+    const selected = this._getSelectedReflector();
+    if (!selected) return null;
+    const hx = selected.x * this.width + Math.cos(selected.angle) * (selected.radius + 18);
+    const hy = selected.y * this.height + Math.sin(selected.angle) * (selected.radius + 18);
+    return Math.hypot(px - hx, py - hy) <= 14 ? selected : null;
+  }
+
+  _hitTestSwitch(px, py) {
+    if (!this.scene?.switches) return null;
+    for (let i = this.scene.switches.length - 1; i >= 0; i--) {
+      const sw = this.scene.switches[i];
+      const sx = sw.x * this.width;
+      const sy = sw.y * this.height;
+      if (Math.hypot(px - sx, py - sy) <= 22) {
+        return sw;
+      }
+    }
+    return null;
+  }
+
+  _toggleSwitch(sw) {
+    if (!sw || !this.scene) return;
+    sw.active = !sw.active;
+    if (sw.targetId) {
+      const target = this.scene.obstacles.find((o) => o.id === sw.targetId);
+      if (target) {
+        target.retracted = sw.active;
+      }
+    }
+    this._syncHUD();
   }
 
   _hitTestReflector(px, py) {
@@ -1682,7 +1855,7 @@ class GameEngine {
     return null;
   }
 
-  _handleKeyPress(key) {
+  _handleKeyPress(key, e) {
     if (key === "escape" || key === "p") {
       if (
         !this.ui.overlayHowTo.classList.contains("hidden") ||
@@ -1706,11 +1879,34 @@ class GameEngine {
     }
 
     if (key === "tab" && this.scene?.reflectors.length) {
+      e?.preventDefault();
       const list = this.scene.reflectors;
       const idx = list.findIndex((r) => r.id === this.scene.selectedReflectorId);
-      const next = list[(idx + 1) % list.length];
+      const step = e?.shiftKey ? -1 : 1;
+      const next = list[(idx + step + list.length) % list.length];
       this.scene.selectedReflectorId = next.id;
+      this.scene.selectedSwitchId = null;
       this._syncHUD();
+      return;
+    }
+
+    if ((key === "f" || key === " ") && this.scene?.switches?.length) {
+      let sw = this._getSelectedSwitch();
+      if (!sw) {
+        const ref = this._getSelectedReflector();
+        if (ref) {
+          sw = this.scene.switches.reduce((best, cur) => {
+            const dCur = Math.hypot(cur.x - ref.x, cur.y - ref.y);
+            const dBest = Math.hypot(best.x - ref.x, best.y - ref.y);
+            return dCur < dBest ? cur : best;
+          }, this.scene.switches[0]);
+        } else {
+          sw = this.scene.switches[0];
+        }
+      }
+      this.scene.selectedSwitchId = sw.id;
+      this._toggleSwitch(sw);
+      return;
     }
 
     // Quick chamber switch keys 1–5
@@ -1725,42 +1921,90 @@ class GameEngine {
 
     if (this.draggingReflectorId) {
       const ref = this.scene.reflectors.find((r) => r.id === this.draggingReflectorId);
-      if (ref && ref.movable) {
-        const nx = (x - this.dragOffset.x) / this.width;
-        const ny = (y - this.dragOffset.y) / this.height;
-        ref.x = Math.max(0.06, Math.min(0.94, nx));
-        ref.y = Math.max(0.08, Math.min(0.92, ny));
+      if (ref) {
+        if (this.dragMode === "rotate") {
+          ref.angle = Math.atan2(y - ref.y * this.height, x - ref.x * this.width);
+          this._syncHUD();
+        } else if (ref.movable) {
+          const nx = (x - this.dragOffset.x) / this.width;
+          const ny = (y - this.dragOffset.y) / this.height;
+          ref.x = Math.max(0.06, Math.min(0.94, nx));
+          ref.y = Math.max(0.08, Math.min(0.92, ny));
+        }
       }
       return;
     }
 
-    const hit = this._hitTestReflector(x, y);
-    this.scene.hoveredReflectorId = hit ? hit.id : null;
-    this.canvas.style.cursor = hit ? "grab" : "crosshair";
+    const handleHit = this._hitTestRotationHandle(x, y);
+    const switchHit = this._hitTestSwitch(x, y);
+    const refHit = this._hitTestReflector(x, y);
+
+    this.scene.hoveredSwitchId = switchHit ? switchHit.id : null;
+    this.scene.hoveredReflectorId = !handleHit && !switchHit && refHit ? refHit.id : null;
+
+    if (handleHit) {
+      this.canvas.style.cursor = "grab";
+    } else if (switchHit) {
+      this.canvas.style.cursor = "pointer";
+    } else if (refHit) {
+      this.canvas.style.cursor = "grab";
+    } else {
+      this.canvas.style.cursor = "crosshair";
+    }
   }
 
   _handlePointerDown(x, y) {
     if (this.state !== GameState.PLAYING || !this.scene) return;
 
+    const handleHit = this._hitTestRotationHandle(x, y);
+    if (handleHit) {
+      this.draggingReflectorId = handleHit.id;
+      this.dragMode = "rotate";
+      this.canvas.style.cursor = "grabbing";
+      this._syncHUD();
+      return;
+    }
+
+    const switchHit = this._hitTestSwitch(x, y);
+    if (switchHit) {
+      this.scene.selectedSwitchId = switchHit.id;
+      this.scene.selectedReflectorId = null;
+      this._toggleSwitch(switchHit);
+      return;
+    }
+
     const hit = this._hitTestReflector(x, y);
     if (hit) {
       this.scene.selectedReflectorId = hit.id;
-      if (hit.movable) {
+      this.scene.selectedSwitchId = null;
+      if (this.input.isKeyHeld("shift")) {
         this.draggingReflectorId = hit.id;
+        this.dragMode = "rotate";
+        this.canvas.style.cursor = "grabbing";
+      } else if (hit.movable) {
+        this.draggingReflectorId = hit.id;
+        this.dragMode = "move";
         this.dragOffset.x = x - hit.x * this.width;
         this.dragOffset.y = y - hit.y * this.height;
         this.canvas.style.cursor = "grabbing";
       }
     } else {
       this.scene.selectedReflectorId = null;
+      this.scene.selectedSwitchId = null;
     }
     this._syncHUD();
   }
 
   _handlePointerUp() {
     this.draggingReflectorId = null;
+    this.dragMode = null;
     if (this.state === GameState.PLAYING) {
-      this.canvas.style.cursor = this.scene?.hoveredReflectorId ? "grab" : "crosshair";
+      const hasHover = this.scene?.hoveredReflectorId || this.scene?.hoveredSwitchId;
+      this.canvas.style.cursor = this.scene?.hoveredSwitchId
+        ? "pointer"
+        : hasHover
+        ? "grab"
+        : "crosshair";
     }
   }
 
@@ -1768,7 +2012,8 @@ class GameEngine {
     if (this.state !== GameState.PLAYING) return;
     const selected = this._getSelectedReflector();
     if (!selected) return;
-    selected.angle += delta * 0.1;
+    const step = this.input.isKeyHeld("shift") ? 0.03 : 0.1;
+    selected.angle += delta * step;
     this._syncHUD();
   }
 
@@ -1778,8 +2023,9 @@ class GameEngine {
     if (!selected) return;
 
     let changed = false;
-    const moveSpeed = 0.28 * dt;
-    const rotSpeed = 2.1 * dt;
+    const precision = this.input.isKeyHeld("shift") ? 0.35 : 1;
+    const moveSpeed = 0.28 * precision * dt;
+    const rotSpeed = 2.1 * precision * dt;
 
     if (selected.movable) {
       if (this.input.isKeyHeld("w") || this.input.isKeyHeld("arrowup")) {
@@ -1800,11 +2046,11 @@ class GameEngine {
       }
     }
 
-    if (this.input.isKeyHeld("q")) {
+    if (this.input.isKeyHeld("q") || this.input.isKeyHeld("[")) {
       selected.angle -= rotSpeed;
       changed = true;
     }
-    if (this.input.isKeyHeld("e")) {
+    if (this.input.isKeyHeld("e") || this.input.isKeyHeld("]")) {
       selected.angle += rotSpeed;
       changed = true;
     }
