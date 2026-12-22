@@ -77,11 +77,11 @@ const LEVELS = [
       { x: 0.91, y: 0.16 },
     ],
     emitter: { x: 0.12, y: 0.50, angle: 0 },
-    receivers: [{ id: "R1", x: 0.82, y: 0.24, radius: 26 }],
+    receivers: [{ id: "R1", x: 0.82, y: 0.24, radius: 26, locked: false }],
     obstacles: [{ id: "B1", x: 0.48, y: 0.22, w: 0.06, h: 0.18, retracted: false }],
     switches: [
-      { id: "S1", x: 0.24, y: 0.28, active: false, targetId: "B1", label: "Baffle Gate" },
-      { id: "S2", x: 0.24, y: 0.68, active: false, targetReflectors: ["M1"], label: "Mirror M1 +45°" },
+      { id: "S1", type: "lever", x: 0.24, y: 0.28, active: false, targetId: "B1", label: "Baffle Gate" },
+      { id: "S2", type: "gear", x: 0.24, y: 0.68, active: false, targetReflectors: ["M1"], label: "Mirror M1 +45°" },
     ],
     reflectors: [
       { id: "M1", x: 0.50, y: 0.50, angle: -2.65, radius: 34, movable: true },
@@ -121,11 +121,12 @@ const LEVELS = [
       { x: 0.61, y: 0.84 },
     ],
     emitter: { x: 0.12, y: 0.26, angle: 0.15 },
-    receivers: [{ id: "R1", x: 0.86, y: 0.72, radius: 26 }],
+    receivers: [{ id: "R1", x: 0.86, y: 0.72, radius: 26, locked: true }],
     obstacles: [{ id: "B1", x: 0.30, y: 0.56, w: 0.08, h: 0.14, retracted: false }],
     switches: [
-      { id: "S1", x: 0.18, y: 0.62, active: false, targetId: "B1", label: "Trench Baffle" },
-      { id: "S2", x: 0.62, y: 0.24, active: false, targetReflectors: ["M1", "M2"], label: "Mirrors M1/M2 +45°" },
+      { id: "S1", type: "lever", x: 0.18, y: 0.62, active: false, targetId: "B1", label: "Trench Baffle" },
+      { id: "S2", type: "gear", x: 0.62, y: 0.24, active: false, targetReflectors: ["M1", "M2"], label: "Mirrors M1/M2 +45°" },
+      { id: "S3", type: "plate", x: 0.70, y: 0.50, active: false, unlockReceivers: ["R1"], label: "Unlock R1" },
     ],
     reflectors: [
       { id: "M1", x: 0.32, y: 0.28, angle: Math.PI / 3, radius: 34, movable: true },
@@ -169,15 +170,16 @@ const LEVELS = [
     ],
     emitter: { x: 0.14, y: 0.50, angle: -0.35 },
     receivers: [
-      { id: "R1", x: 0.86, y: 0.36, radius: 24 },
-      { id: "R2", x: 0.86, y: 0.66, radius: 24 },
+      { id: "R1", x: 0.86, y: 0.36, radius: 24, locked: false },
+      { id: "R2", x: 0.86, y: 0.66, radius: 24, locked: true },
     ],
     obstacles: [
       { id: "B1", x: 0.45, y: 0.36, w: 0.06, h: 0.28, retracted: false },
     ],
     switches: [
-      { id: "S1", x: 0.26, y: 0.66, active: false, targetId: "B1", label: "Center Gate" },
-      { id: "S2", x: 0.26, y: 0.26, active: false, targetReflectors: ["M1", "M3"], label: "Mirrors M1/M3 +45°" },
+      { id: "S1", type: "lever", x: 0.26, y: 0.66, active: false, targetId: "B1", label: "Center Gate" },
+      { id: "S2", type: "gear", x: 0.26, y: 0.26, active: false, targetReflectors: ["M1", "M3"], label: "Mirrors M1/M3 +45°" },
+      { id: "S3", type: "plate", x: 0.64, y: 0.50, active: false, unlockReceivers: ["R2"], label: "Unlock R2" },
     ],
     reflectors: [
       { id: "M1", x: 0.30, y: 0.36, angle: 0.6, radius: 32, movable: true },
@@ -221,13 +223,14 @@ const LEVELS = [
       { x: 0.64, y: 0.86 },
     ],
     emitter: { x: 0.50, y: 0.14, angle: Math.PI / 2 },
-    receivers: [{ id: "R1", x: 0.50, y: 0.84, radius: 26 }],
+    receivers: [{ id: "R1", x: 0.50, y: 0.84, radius: 26, locked: true }],
     obstacles: [
       { id: "B1", x: 0.44, y: 0.44, w: 0.12, h: 0.12, retracted: false },
     ],
     switches: [
-      { id: "S1", x: 0.74, y: 0.72, active: false, targetId: "B1", label: "Crown Core" },
-      { id: "S2", x: 0.26, y: 0.22, active: false, targetReflectors: ["M1", "M2", "M3"], label: "Crown Array +45°" },
+      { id: "S1", type: "lever", x: 0.74, y: 0.72, active: false, targetId: "B1", label: "Crown Core" },
+      { id: "S2", type: "gear", x: 0.26, y: 0.22, active: false, targetReflectors: ["M1", "M2", "M3"], label: "Crown Array +45°" },
+      { id: "S3", type: "plate", x: 0.76, y: 0.56, active: false, unlockReceivers: ["R1"], label: "Unlock R1" },
     ],
     reflectors: [
       { id: "M1", x: 0.24, y: 0.40, angle: 0.4, radius: 32, movable: true },
@@ -273,18 +276,19 @@ const LEVELS = [
     ],
     emitter: { x: 0.12, y: 0.50, angle: 0 },
     receivers: [
-      { id: "R1", x: 0.88, y: 0.30, radius: 24 },
-      { id: "R2", x: 0.88, y: 0.70, radius: 24 },
+      { id: "R1", x: 0.88, y: 0.30, radius: 24, locked: true },
+      { id: "R2", x: 0.88, y: 0.70, radius: 24, locked: true },
     ],
     obstacles: [
       { id: "B1", x: 0.33, y: 0.42, w: 0.05, h: 0.16, retracted: false },
       { id: "B2", x: 0.65, y: 0.42, w: 0.05, h: 0.16, retracted: false },
     ],
     switches: [
-      { id: "S1", x: 0.28, y: 0.20, active: false, targetId: "B1", label: "West Gate" },
-      { id: "S2", x: 0.72, y: 0.80, active: false, targetId: "B2", label: "East Gate" },
-      { id: "S3", x: 0.18, y: 0.80, active: false, targetReflectors: ["M1", "M2"], label: "West Array +45°" },
-      { id: "S4", x: 0.82, y: 0.20, active: false, targetReflectors: ["M3", "M4"], label: "East Array +45°" },
+      { id: "S1", type: "lever", x: 0.28, y: 0.20, active: false, targetId: "B1", label: "West Gate" },
+      { id: "S2", type: "lever", x: 0.72, y: 0.80, active: false, targetId: "B2", label: "East Gate" },
+      { id: "S3", type: "gear", x: 0.18, y: 0.80, active: false, targetReflectors: ["M1", "M2"], label: "West Array +45°" },
+      { id: "S4", type: "gear", x: 0.82, y: 0.20, active: false, targetReflectors: ["M3", "M4"], label: "East Array +45°" },
+      { id: "S5", type: "plate", x: 0.50, y: 0.50, active: false, unlockReceivers: ["R1", "R2"], label: "Unlock Crucibles" },
     ],
     reflectors: [
       { id: "M1", x: 0.22, y: 0.32, angle: 0.75, radius: 30, movable: true },
@@ -491,7 +495,7 @@ class CatoptricEngine {
         }
       }
 
-      // 2. Check solar receivers
+      // 2. Check solar receivers (locked receivers block light until unlocked)
       for (const rec of scene.receivers) {
         const hit = this._intersectCircle(
           ox,
@@ -503,7 +507,11 @@ class CatoptricEngine {
           rec.radius * 0.85
         );
         if (hit && hit.t < closest.t) {
-          closest = { ...hit, type: "receive", receiver: rec };
+          closest = {
+            ...hit,
+            type: rec.locked ? "block" : "receive",
+            receiver: rec,
+          };
         }
       }
 
@@ -691,6 +699,7 @@ class FoundryRenderer {
         scene.switches || [],
         scene.obstacles || [],
         scene.reflectors || [],
+        scene.receivers || [],
         scene.selectedSwitchId,
         scene.hoveredSwitchId,
         timeSec,
@@ -1236,32 +1245,28 @@ class FoundryRenderer {
     }
   }
 
-  drawSwitches(switches, obstacles, reflectors, selectedId, hoveredId, timeSec, width, height) {
+  drawSwitches(switches, obstacles, reflectors, receivers, selectedId, hoveredId, timeSec, width, height) {
     const ctx = this.ctx;
     for (const sw of switches) {
       const sx = sw.x * width;
       const sy = sw.y * height;
       const isSelected = sw.id === selectedId;
       const isHovered = sw.id === hoveredId;
+      const anim = typeof sw.animProgress === "number" ? sw.animProgress : sw.active ? 1 : 0;
 
       // Conduit line to linked baffle target
       if (sw.targetId && (isSelected || isHovered || sw.active)) {
         const target = obstacles.find((o) => o.id === sw.targetId);
         if (target) {
-          const tx = (target.x + target.w * 0.5) * width;
-          const ty = (target.y + target.h * 0.5) * height;
-          ctx.save();
-          ctx.strokeStyle = sw.active
-            ? "rgba(102, 224, 146, 0.45)"
-            : "rgba(255, 190, 82, 0.35)";
-          ctx.lineWidth = 1.6;
-          ctx.setLineDash([6, 6]);
-          ctx.lineDashOffset = -timeSec * 18;
-          ctx.beginPath();
-          ctx.moveTo(sx, sy);
-          ctx.lineTo(tx, ty);
-          ctx.stroke();
-          ctx.restore();
+          this._drawConduitLine(
+            sx,
+            sy,
+            (target.x + target.w * 0.5) * width,
+            (target.y + target.h * 0.5) * height,
+            sw.active ? "rgba(102, 224, 146, 0.55)" : "rgba(255, 190, 82, 0.35)",
+            timeSec,
+            1.7
+          );
         }
       }
 
@@ -1270,20 +1275,32 @@ class FoundryRenderer {
         for (const refId of sw.targetReflectors) {
           const ref = reflectors.find((r) => r.id === refId);
           if (!ref) continue;
-          const rx = ref.x * width;
-          const ry = ref.y * height;
-          ctx.save();
-          ctx.strokeStyle = ref.isRotating
-            ? "rgba(255, 224, 110, 0.78)"
-            : "rgba(255, 190, 82, 0.38)";
-          ctx.lineWidth = ref.isRotating ? 2.2 : 1.5;
-          ctx.setLineDash([6, 6]);
-          ctx.lineDashOffset = -timeSec * 28;
-          ctx.beginPath();
-          ctx.moveTo(sx, sy);
-          ctx.lineTo(rx, ry);
-          ctx.stroke();
-          ctx.restore();
+          this._drawConduitLine(
+            sx,
+            sy,
+            ref.x * width,
+            ref.y * height,
+            ref.isRotating ? "rgba(255, 224, 110, 0.85)" : "rgba(255, 190, 82, 0.4)",
+            timeSec,
+            ref.isRotating ? 2.2 : 1.6
+          );
+        }
+      }
+
+      // Conduit lines to locked/unlocked receiver targets
+      if (sw.unlockReceivers?.length && (isSelected || isHovered || sw.active)) {
+        for (const recId of sw.unlockReceivers) {
+          const rec = receivers.find((r) => r.id === recId);
+          if (!rec) continue;
+          this._drawConduitLine(
+            sx,
+            sy,
+            rec.x * width,
+            rec.y * height,
+            sw.active ? "rgba(102, 224, 146, 0.65)" : "rgba(255, 120, 70, 0.45)",
+            timeSec,
+            1.8
+          );
         }
       }
 
@@ -1295,45 +1312,127 @@ class FoundryRenderer {
         ctx.lineWidth = 2;
         ctx.setLineDash([4, 3]);
         ctx.beginPath();
-        ctx.arc(0, 0, 23, 0, Math.PI * 2);
+        ctx.arc(0, 0, 25, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
       }
 
-      // Brass switch housing
-      ctx.fillStyle = "#1b1413";
-      ctx.strokeStyle = sw.active ? "#66e092" : THEME.brassMid;
-      ctx.lineWidth = 2.2;
-      ctx.beginPath();
-      ctx.arc(0, 0, 16, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      const swType = sw.type || "lever";
+      if (swType === "plate") {
+        // Stepped Pressure Plate Switch
+        const press = anim * 2.5;
+        ctx.fillStyle = "#171211";
+        ctx.strokeStyle = sw.active ? "#66e092" : "#5e4a38";
+        ctx.lineWidth = 2;
+        ctx.fillRect(-18, -18, 36, 36);
+        ctx.strokeRect(-18, -18, 36, 36);
 
-      // Status lamp
-      ctx.fillStyle = sw.active ? "#66e092" : "#ff5a26";
-      ctx.beginPath();
-      ctx.arc(0, -7, 3.2, 0, Math.PI * 2);
-      ctx.fill();
+        ctx.fillStyle = sw.active ? "#21382a" : "#261d1b";
+        ctx.strokeStyle = sw.active ? "#8bffb5" : THEME.brassMid;
+        ctx.lineWidth = 1.8;
+        ctx.fillRect(-13 + press * 0.4, -13 + press * 0.4, 26 - press * 0.8, 26 - press * 0.8);
+        ctx.strokeRect(-13 + press * 0.4, -13 + press * 0.4, 26 - press * 0.8, 26 - press * 0.8);
 
-      // Lever arm
-      const leverAngle = sw.active ? 0.55 : -0.55;
-      ctx.save();
-      ctx.rotate(leverAngle);
-      ctx.strokeStyle = THEME.brassBright;
-      ctx.lineWidth = 3;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(0, 3);
-      ctx.lineTo(0, -13);
-      ctx.stroke();
-      ctx.fillStyle = sw.active ? "#9effc0" : THEME.sunGold;
-      ctx.beginPath();
-      ctx.arc(0, -13, 3.8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+        ctx.fillStyle = sw.active ? "#66e092" : "#ff6b35";
+        ctx.beginPath();
+        ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (swType === "gear") {
+        // Rotating Brass Gear Switch
+        const gearAngle = sw.gearAngle || 0;
+        ctx.save();
+        ctx.rotate(gearAngle);
+        ctx.fillStyle = "#2b2019";
+        ctx.strokeStyle = sw.active ? "#66e092" : THEME.brassBright;
+        ctx.lineWidth = 1.8;
+        const teeth = 8;
+        ctx.beginPath();
+        for (let i = 0; i < teeth; i++) {
+          const a0 = (i / teeth) * Math.PI * 2;
+          const a1 = ((i + 0.32) / teeth) * Math.PI * 2;
+          const a2 = ((i + 0.52) / teeth) * Math.PI * 2;
+          const a3 = ((i + 0.84) / teeth) * Math.PI * 2;
+          if (i === 0) ctx.moveTo(Math.cos(a0) * 14, Math.sin(a0) * 14);
+          ctx.lineTo(Math.cos(a1) * 19, Math.sin(a1) * 19);
+          ctx.lineTo(Math.cos(a2) * 19, Math.sin(a2) * 19);
+          ctx.lineTo(Math.cos(a3) * 14, Math.sin(a3) * 14);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Cross spokes
+        ctx.beginPath();
+        ctx.moveTo(-10, 0); ctx.lineTo(10, 0);
+        ctx.moveTo(0, -10); ctx.lineTo(0, 10);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = sw.active ? "#66e092" : "#ff5a26";
+        ctx.beginPath();
+        ctx.arc(0, 0, 4, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Mechanical Lever Switch
+        ctx.fillStyle = "#1b1413";
+        ctx.strokeStyle = sw.active ? "#66e092" : THEME.brassMid;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = sw.active ? "#66e092" : "#ff5a26";
+        ctx.beginPath();
+        ctx.arc(0, -7, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        const leverAngle = -0.6 + anim * 1.2;
+        ctx.save();
+        ctx.rotate(leverAngle);
+        ctx.strokeStyle = THEME.brassBright;
+        ctx.lineWidth = 3;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, 3);
+        ctx.lineTo(0, -13);
+        ctx.stroke();
+        ctx.fillStyle = sw.active ? "#9effc0" : THEME.sunGold;
+        ctx.beginPath();
+        ctx.arc(0, -13, 3.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Clear ON / OFF state badge
+      ctx.font = "600 9px 'JetBrains Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const badgeText = sw.active ? "ON" : "OFF";
+      ctx.fillStyle = "rgba(10, 8, 9, 0.85)";
+      ctx.fillRect(-13, 21, 26, 13);
+      ctx.strokeStyle = sw.active ? "rgba(102, 224, 146, 0.7)" : "rgba(255, 110, 64, 0.6)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(-13, 21, 26, 13);
+      ctx.fillStyle = sw.active ? "#8cffb8" : "#ff9d7a";
+      ctx.fillText(badgeText, 0, 27.5);
 
       ctx.restore();
     }
+  }
+
+  _drawConduitLine(x1, y1, x2, y2, color, timeSec, lineWidth) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth;
+    ctx.setLineDash([6, 6]);
+    ctx.lineDashOffset = -timeSec * 24;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.restore();
   }
 
   drawSunbeams(segments, timeSec, glowEnabled) {
@@ -1539,6 +1638,31 @@ class FoundryRenderer {
       ctx.beginPath();
       ctx.arc(0, 0, r * (0.42 + charge * 0.14), 0, Math.PI * 2);
       ctx.fill();
+
+      // Locked receiver brass shackle cage
+      const lockAmt = typeof rec.lockProgress === "number" ? rec.lockProgress : rec.locked ? 1 : 0;
+      if (lockAmt > 0.02) {
+        ctx.save();
+        ctx.globalAlpha = lockAmt;
+        ctx.strokeStyle = "#d95b38";
+        ctx.lineWidth = 3;
+        const spread = (1 - lockAmt) * 14;
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.72 - spread, -r * 0.72 - spread);
+        ctx.lineTo(r * 0.72 + spread, r * 0.72 + spread);
+        ctx.moveTo(r * 0.72 + spread, -r * 0.72 - spread);
+        ctx.lineTo(-r * 0.72 - spread, r * 0.72 + spread);
+        ctx.stroke();
+
+        ctx.fillStyle = "#241917";
+        ctx.strokeStyle = "#ff7a4d";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(0, 0, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
 
       ctx.restore();
     }
@@ -2081,9 +2205,22 @@ class GameEngine {
       machinery: (blueprint.machinery || []).map((m) => ({ ...m })),
       braziers: (blueprint.braziers || []).map((b) => ({ ...b })),
       emitter: { ...blueprint.emitter },
-      receivers: blueprint.receivers.map((r) => ({ ...r, energized: false, charge: 0 })),
+      receivers: blueprint.receivers.map((r) => ({
+        ...r,
+        locked: Boolean(r.locked),
+        lockProgress: r.locked ? 1 : 0,
+        energized: false,
+        charge: 0,
+      })),
       obstacles: blueprint.obstacles.map((o) => ({ ...o })),
-      switches: (blueprint.switches || []).map((s) => ({ ...s })),
+      switches: (blueprint.switches || []).map((s) => ({
+        ...s,
+        type: s.type || "lever",
+        animProgress: s.active ? 1 : 0,
+        gearAngle: 0,
+        targetGearAngle: 0,
+        plateOccupied: false,
+      })),
       reflectors: blueprint.reflectors.map((m) => ({
         ...m,
         targetAngle: m.angle,
@@ -2153,8 +2290,10 @@ class GameEngine {
       this.ui.hudSelectedValue.textContent = `${selectedSw.id} (${selectedSw.active ? "ON" : "OFF"})`;
       this.ui.hudAngleValue.textContent = "—";
       this.ui.statusHint.textContent = selectedSw.targetReflectors?.length
-        ? `Switch ${selectedSw.id} (${selectedSw.label}): Click or press Space/F to rotate connected mirrors +45°`
-        : `Switch ${selectedSw.id} (${selectedSw.label}): Click or press Space/F to toggle ${selectedSw.active ? "OFF" : "ON"}`;
+        ? `Gear Switch ${selectedSw.id} (${selectedSw.label}): Click or press Space/F to rotate connected mirrors +45°`
+        : selectedSw.unlockReceivers?.length
+        ? `Pressure Plate ${selectedSw.id} (${selectedSw.label}): Drag a mirror onto it or click to ${selectedSw.active ? "lock" : "unlock"} receiver`
+        : `Lever Switch ${selectedSw.id} (${selectedSw.label}): Click or press Space/F to toggle ${selectedSw.active ? "OFF" : "ON"}`;
     } else {
       this.ui.hudSelectedValue.textContent = "None";
       this.ui.hudAngleValue.textContent = "—";
@@ -2194,9 +2333,18 @@ class GameEngine {
     return null;
   }
 
-  _toggleSwitch(sw) {
+  _toggleSwitch(sw, fromPlate = false) {
     if (!sw || !this.scene) return;
-    sw.active = !sw.active;
+    this._applySwitchState(sw, !sw.active, !fromPlate);
+  }
+
+  _applySwitchState(sw, nextActive, rotateMirrors = true) {
+    if (!sw || !this.scene) return;
+    sw.active = nextActive;
+
+    if (sw.type === "gear" && rotateMirrors) {
+      sw.targetGearAngle += Math.PI / 2;
+    }
 
     if (sw.targetId) {
       const target = this.scene.obstacles.find((o) => o.id === sw.targetId);
@@ -2205,18 +2353,44 @@ class GameEngine {
       }
     }
 
-    if (sw.targetReflectors?.length) {
+    if (sw.unlockReceivers?.length) {
+      for (const recId of sw.unlockReceivers) {
+        const rec = this.scene.receivers.find((r) => r.id === recId);
+        if (rec) {
+          rec.locked = !sw.active;
+        }
+      }
+    }
+
+    if (sw.targetReflectors?.length && rotateMirrors) {
       const step45 = Math.PI / 4;
       for (const refId of sw.targetReflectors) {
         const ref = this.scene.reflectors.find((r) => r.id === refId);
         if (ref) {
-          ref.targetAngle = (typeof ref.targetAngle === "number" ? ref.targetAngle : ref.angle) + step45;
+          ref.targetAngle =
+            (typeof ref.targetAngle === "number" ? ref.targetAngle : ref.angle) + step45;
           ref.isRotating = true;
         }
       }
     }
 
     this._syncHUD();
+  }
+
+  _updatePressurePlates() {
+    if (!this.scene?.switches) return;
+    for (const sw of this.scene.switches) {
+      if (sw.type !== "plate") continue;
+      const sx = sw.x * this.width;
+      const sy = sw.y * this.height;
+      const occupied = this.scene.reflectors.some(
+        (ref) => Math.hypot(ref.x * this.width - sx, ref.y * this.height - sy) <= 30
+      );
+      if (occupied !== sw.plateOccupied) {
+        sw.plateOccupied = occupied;
+        this._applySwitchState(sw, occupied, occupied);
+      }
+    }
   }
 
   _hitTestReflector(px, py) {
@@ -2462,6 +2636,8 @@ class GameEngine {
 
     this._updateControls(dt);
     if (this.scene) {
+      this._updatePressurePlates();
+
       let anyRotating = false;
       for (const ref of this.scene.reflectors) {
         if (typeof ref.targetAngle === "number" && ref.angle !== ref.targetAngle) {
@@ -2481,8 +2657,23 @@ class GameEngine {
         this._syncHUD();
       }
 
+      for (const sw of this.scene.switches || []) {
+        const targetAnim = sw.active ? 1 : 0;
+        sw.animProgress += (targetAnim - sw.animProgress) * Math.min(1, dt * 14);
+        if (typeof sw.targetGearAngle === "number" && sw.gearAngle !== sw.targetGearAngle) {
+          const gDiff = sw.targetGearAngle - sw.gearAngle;
+          if (Math.abs(gDiff) > 0.002) {
+            sw.gearAngle += gDiff * Math.min(1, dt * 10);
+          } else {
+            sw.gearAngle = sw.targetGearAngle;
+          }
+        }
+      }
+
       this.catoptric.trace(this.scene, this.width, this.height);
       for (const rec of this.scene.receivers) {
+        const lockTarget = rec.locked ? 1 : 0;
+        rec.lockProgress += (lockTarget - rec.lockProgress) * Math.min(1, dt * 10);
         const target = rec.energized ? 1 : 0;
         rec.charge += (target - rec.charge) * Math.min(1, dt * 6);
       }
