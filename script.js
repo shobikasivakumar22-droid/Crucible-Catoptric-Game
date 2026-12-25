@@ -21,22 +21,23 @@ const GameState = Object.freeze({
 });
 
 const THEME = Object.freeze({
-  bgFloor: "#120e0f",
-  bgTile: "#181314",
-  tileStroke: "#261e1f",
-  rivet: "#3b2f2d",
+  bgFloor: "#061026",
+  bgTile: "#0b1a3b",
+  tileStroke: "#19336b",
+  rivet: "#3b65b8",
   lavaDeep: "#9e1f00",
   lavaMid: "#ff4800",
   lavaBright: "#ffae38",
-  sunCore: "#fff7d6",
+  sunCore: "#fff9e0",
   sunGold: "#ffd45e",
-  sunGlow: "rgba(255, 212, 94, 0.16)",
+  sunGlow: "rgba(255, 212, 94, 0.22)",
+  cyanGlow: "rgba(56, 189, 248, 0.26)",
   brassDark: "#5e431c",
-  brassMid: "#b8863b",
-  brassBright: "#f0c26c",
-  mirrorSilver: "#e8eef5",
-  obsidian: "#201b1c",
-  obsidianEdge: "#4a3e3c",
+  brassMid: "#d49b42",
+  brassBright: "#ffd46e",
+  mirrorSilver: "#e8f4ff",
+  obsidian: "#0e1f47",
+  obsidianEdge: "#4a78c9",
 });
 
 /* --------------------------------------------------------------------------
@@ -1025,8 +1026,9 @@ class FoundryRenderer {
         height * 0.5,
         Math.max(width, height) * 0.72
       );
-      wash.addColorStop(0, "rgba(48, 32, 24, 0.35)");
-      wash.addColorStop(1, "rgba(10, 7, 8, 0)");
+      wash.addColorStop(0, "rgba(32, 72, 158, 0.42)");
+      wash.addColorStop(0.6, "rgba(14, 34, 84, 0.22)");
+      wash.addColorStop(1, "rgba(5, 13, 33, 0)");
       ctx.fillStyle = wash;
       ctx.fillRect(0, 0, width, height);
     }
@@ -1289,10 +1291,10 @@ class FoundryRenderer {
       ctx.fillStyle = "rgba(0, 0, 0, 0.52)";
       ctx.fillRect(x + 6, y + 7, w, h);
 
-      // Steel deck base
+      // Steel deck base (navy-blue industrial plating)
       const deckGrad = ctx.createLinearGradient(x, y, x, y + h);
-      deckGrad.addColorStop(0, "#272122");
-      deckGrad.addColorStop(1, "#191415");
+      deckGrad.addColorStop(0, "#152d63");
+      deckGrad.addColorStop(1, "#0b1a3d");
       ctx.fillStyle = deckGrad;
       ctx.fillRect(x, y, w, h);
 
@@ -1576,14 +1578,14 @@ class FoundryRenderer {
       ctx.fillStyle = "rgba(0, 0, 0, 0.55)";
       ctx.fillRect(x + 5, y + 6, w, h);
 
-      // Beveled obsidian-iron pylon
+      // Beveled navy-steel pylon
       const grad = ctx.createLinearGradient(x, y, x + w, y + h);
-      grad.addColorStop(0, "#2b2324");
-      grad.addColorStop(0.5, "#1d1718");
-      grad.addColorStop(1, "#120e0f");
+      grad.addColorStop(0, "#1b3675");
+      grad.addColorStop(0.5, "#112452");
+      grad.addColorStop(1, "#091533");
 
       ctx.fillStyle = grad;
-      ctx.strokeStyle = "#5c4a44";
+      ctx.strokeStyle = "#4d7bd1";
       ctx.lineWidth = 2;
       ctx.fillRect(x, y, w, h);
       ctx.strokeRect(x, y, w, h);
@@ -1802,10 +1804,10 @@ class FoundryRenderer {
     ctx.lineCap = "round";
 
     for (const seg of segments) {
-      // 1. Soft wide golden outer bloom
+      // 1. Soft wide golden + cyan outer bloom
       if (glowEnabled) {
-        ctx.strokeStyle = `rgba(255, 200, 72, ${0.18 * pulse})`;
-        ctx.lineWidth = 18;
+        ctx.strokeStyle = `rgba(255, 200, 72, ${0.24 * pulse})`;
+        ctx.lineWidth = 22;
         ctx.beginPath();
         ctx.moveTo(seg.x1, seg.y1);
         ctx.lineTo(seg.x2, seg.y2);
@@ -2155,7 +2157,7 @@ class FoundryRenderer {
       Math.max(width, height) * 0.78
     );
     grad.addColorStop(0, "rgba(0, 0, 0, 0)");
-    grad.addColorStop(1, "rgba(6, 4, 5, 0.62)");
+    grad.addColorStop(1, "rgba(3, 8, 22, 0.58)");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, width, height);
   }
@@ -2198,11 +2200,11 @@ class MenuBackdropRenderer {
 
     ctx.clearRect(0, 0, w, h);
 
-    // 1. Deep foundry vault gradient
+    // 1. Deep navy foundry vault gradient (transparent blend over hero artwork)
     const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
-    bgGrad.addColorStop(0, "#0b0809");
-    bgGrad.addColorStop(0.55, "#140e0f");
-    bgGrad.addColorStop(1, "#260e05");
+    bgGrad.addColorStop(0, "rgba(5, 13, 33, 0.55)");
+    bgGrad.addColorStop(0.55, "rgba(10, 23, 56, 0.42)");
+    bgGrad.addColorStop(1, "rgba(26, 20, 32, 0.65)");
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, w, h);
 
